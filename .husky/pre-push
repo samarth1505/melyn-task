@@ -1,0 +1,2 @@
+# Full safety net before anything leaves the machine.
+npm run check

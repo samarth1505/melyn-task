@@ -171,7 +171,7 @@ Each section works as a self-contained brief for its workspace.
 
 ## 5. Definition of Done (every task)
 
-- `npm run check` is green (typecheck, lint, tests).
+- `npm run check` is green (typecheck, lint, tests). The Husky pre-commit/pre-push hooks enforce this; never bypass them with `--no-verify`.
 - The task's PRD acceptance criteria are verified manually on the **iOS simulator and the Android emulator**, with failures on and off.
 - No PII in logs; no unhandled promise rejections (check the Metro console).
 - Only owned paths changed (`git diff --stat` against the T1 commit).

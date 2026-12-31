@@ -59,7 +59,7 @@ All decisions were confirmed with the product/engineering owner before drafting.
 | Package manager | **npm** | Zero friction for the reviewer. | pnpm; Yarn berry |
 | Lint / format / types | **ESLint** (`eslint-config-expo` flat) + **Prettier** (+ `prettier-plugin-tailwindcss`); TS `strict` + `noUncheckedIndexedAccess` | Mainstream, with an RN hooks ruleset. | Biome |
 | Tests | **jest-expo + React Native Testing Library** on data/state layers, plus a few list-state component tests | Highest-value correctness checks with low setup. | E2E (Maestro); no tests |
-| Quality gates | **Local scripts only**: `npm run check` = typecheck + lint + test | Owner decision. | GitHub Actions; Husky |
+| Quality gates | `npm run check` = typecheck + lint + test, enforced by **Husky + lint-staged** git hooks. **pre-commit**: ESLint (`--max-warnings=0`) + Prettier + related Jest tests on staged files, then a whole-project typecheck. **pre-push**: full `npm run check`. Never use `--no-verify`. | Added 2026-12-31 (owner decision) so no task can commit red code. | GitHub Actions (still out of scope) |
 | Git | **`main` is the integration branch.** T1 lands on `main`; T2–T4 branch from `origin/main` and are squash-merged back, one commit per task. | — | Stacked PRs; a throwaway `samarth1505/dweq0` branch (dropped) |
 | Run paths | **Expo Go (SDK 58)** · fallback **Expo Go 58 from [expo.dev/go](https://expo.dev/go)** for simulators/emulators whose store Expo Go has moved on · dev build via **`npm run ios:native` / `npm run android:native`** (`expo run:*`, native folders generated locally and gitignored) | Keeps the reviewer on Expo Go while surviving the store SDK bump (R-1); the dev build needs no Expo Go at all | EAS preview/store build (future, §1 non-goal) |
 

@@ -1,0 +1,4 @@
+# Blocks commits with lint/format errors, type errors, or failing related tests.
+# Never bypass with --no-verify (SHARED_CONTEXT §5.4).
+npx lint-staged
+npm run typecheck

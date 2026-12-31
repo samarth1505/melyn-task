@@ -1,95 +1,117 @@
 # Melyn Community Notices
 
-React Native + TypeScript (Expo SDK 58) app for community notices: login, a filterable notices list, notice detail and a Stats screen. There is no backend. An in-app mock API serves `src/data/notices.json` with paging, a 400–900 ms delay and injected failures.
-
-> **Draft (Phase A).** Login and detail (T3) are merged. Lines marked `TODO(T2)` depend on the notices-list work and are finalised after T2 merges.
+A React Native + TypeScript (Expo SDK 58) app for community notices, built for First Nations communities. Four screens — **Login**, **Notices list**, **Notice detail**, **Stats**. There is no backend: an in-app mock API serves `src/data/notices.json` with keyset paging, a 400–900 ms delay, and ~1-in-5 injected failures so every loading / error / offline state is reachable.
 
 ## How to run
 
-**Main path (Expo Go on a simulator/emulator)**
-
 ```bash
-npm install        # also installs the git hooks (Husky)
+npm install        # also installs the Husky git hooks
 npx expo start     # then press `i` (iOS simulator) or `a` (Android emulator)
 ```
 
-Requires Expo Go for **SDK 58** on the simulator/emulator.
+Requires **Expo Go for SDK 58**. Sign in with any valid 10-digit NANP (US/Canadian) number and the code **`123456`** (it's shown on the login screen; reviewers have no SMS).
 
-**(B) Fallback: the store Expo Go has moved past SDK 58.** The store version only runs the latest SDK (SDK 59 is expected in early January 2027) and will say "Project is incompatible with this version of Expo Go". Either:
+**If the store Expo Go has moved past SDK 58** (SDK 59 is expected early Jan 2027, and store Expo Go only runs the latest SDK):
 
-- Install the SDK 58 Expo Go from <https://expo.dev/go> on the simulator/emulator, then run `npx expo start` as above. If the Android emulator reverts to an older Expo Go after a cold boot, reinstall it with `adb install -r <path to Expo-Go-58 apk>`.
-- Or use a dev build, which needs no Expo Go: `npm run ios:native` / `npm run android:native`. Native folders are generated locally and gitignored.
+- Install the SDK 58 Expo Go from <https://expo.dev/go> on the simulator/emulator. After an Android cold boot, reinstall with `adb install -r <Expo-Go-58 apk>`.
+- Or use a dev build (no Expo Go needed): `npm run ios:native` / `npm run android:native`. Native folders are generated locally and gitignored.
 
-**Android emulator networking.** If the emulator can't reach Metro over `10.0.2.2`, run `adb reverse tcp:8082 tcp:8082` and open `exp://127.0.0.1:8082` (use your Metro port). iOS simulators reach Metro on `127.0.0.1` directly.
+**Android emulator networking:** if the emulator can't reach Metro over `10.0.2.2`, run `adb reverse tcp:<port> tcp:<port>` and open `exp://127.0.0.1:<port>`. iOS simulators reach Metro on `127.0.0.1` directly. Running several Expo workspaces at once? Give each its own port (`expo start --port <n>`) to avoid contention on 8081.
 
-**Mock login.** Enter any valid 10-digit NANP (US/Canadian) phone number — the `+1` is fixed — then tap **Send code**. The OTP is always **`123456`** (shown on screen as "MOCK: use code 123456"), with a 30 s resend cooldown, a **Change number** action, and inline retry on a wrong code. Different numbers are different users with separate read state. The full phone number lives only in the login screen's memory — it is never logged, persisted, or used as a key; the session stores only `userId` and the last 4 digits.
+**Failure injection:** ~1 in 5 `listNotices` / `getNotice` requests fail (`listNoticeRefs`, which feeds unread badges and mark-all-read, never fails). Toggle at runtime in **Stats → Simulate failures**, or set the start-up default via `EXPO_PUBLIC_MOCK_FAILURES_ENABLED=true|false` (see `.env.example`, default `true`).
 
-**Failure injection.** About 1 in 5 `listNotices` / `getNotice` requests fail so the error, retry and offline states can be seen. `listNoticeRefs` (used for unread counts and mark-all-read) never fails.
+**Checks:** `npm run check` = typecheck + lint + tests (120 tests).
 
-- Start-up default: `EXPO_PUBLIC_MOCK_FAILURES_ENABLED=true|false` (see `.env.example`; default `true`).
-- At runtime: **Stats → Simulate failures**.
+## Screenshots
 
-**Other commands.** `npm run check` (typecheck + lint + tests).
+| Login                                         | OTP                                       | List (priority / read / unread)                                 | Filter + badges                                     |
+| --------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------- |
+| ![Login](docs/screenshots/01-login-phone.png) | ![OTP](docs/screenshots/02-login-otp.png) | ![List](docs/screenshots/03-list-high-priority-read-unread.png) | ![Filter](docs/screenshots/04-filter-emergency.png) |
+
+| Expired rows                                     | Stale banner                                   | Mark-all toast (Undo)                                         | Detail                                           |
+| ------------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------ |
+| ![Expired](docs/screenshots/05-list-expired.png) | ![Stale](docs/screenshots/06-stale-banner.png) | ![Mark all read](docs/screenshots/07-mark-all-read-toast.png) | ![Detail](docs/screenshots/09-detail-normal.png) |
+
+| Detail · broken image                                        | Detail · empty body                                      | Stats                                   | Error fallback                                            |
+| ------------------------------------------------------------ | -------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------- |
+| ![Broken image](docs/screenshots/10-detail-broken-image.png) | ![Empty body](docs/screenshots/11-detail-empty-body.png) | ![Stats](docs/screenshots/12-stats.png) | ![Error fallback](docs/screenshots/13-error-fallback.png) |
+
+Captured in Expo Go 58 on the Android Pixel\_10 emulator; `14-ios-login.png` is the same build on the iPhone 17 simulator. The load-more inline error is covered by automated tests (`useNoticesFeed`) but was flaky to screenshot in the emulator, which auto-retries on the next scroll.
 
 ## Decisions and trade-offs
 
-**Stack.** Expo Router (`Stack.Protected` auth gate), TanStack Query v5 with a persisted AsyncStorage cache, Zustand (one store per concern), FlashList v2, NativeWind, expo-image, sonner-native, expo-secure-store for the session. Feature folders with layers inside (`api` / `state` / UI), thin route files in `app/`. The mock API sits behind a `NoticesApi` interface, so a real client can replace it. Pagination uses an opaque keyset cursor, so it stays stable across ties.
+**Stack.** Expo Router with a `Stack.Protected` auth gate; TanStack Query v5 (`useInfiniteQuery`) + `PersistQueryClientProvider` over AsyncStorage; Zustand (one store per concern) with expo-secure-store for the session; FlashList v2; NativeWind; expo-image; sonner-native. Feature folders with layers inside (`api` / `state` / `hooks` / UI) and thin route files in `app/`. The mock API sits behind a `NoticesApi` interface so a real client can replace it.
 
-**The six data edge cases** (detail = T3, merged; list behaviour = T2, `TODO(T2)`)
+**Key deviations from the PRD** (full list in the [Appendix](#appendix)):
 
-| Case                         | Behaviour                                                                                                                                                                             |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Very long title (`ntc_0004`) | Detail shows it in full. List truncates to 2 lines. `TODO(T2)`                                                                                                                        |
-| Empty body (`ntc_0008`)      | Detail shows "No further details provided." (this record still has an image). List omits the preview line. `TODO(T2)`                                                                 |
-| Expired notices (15)         | Still shown, tagged "Expired", muted, **sorted after all active notices** (emergency too). Hiding them would drop a third of the data; it would be a one-line change in the mock API. |
-| No image (`ntc_0004` + 17)   | The image block is omitted entirely.                                                                                                                                                  |
-| Broken image (`ntc_0016`)    | A reserved 2:1 box shows "Image unavailable"; no crash, no retry loop, no layout jump.                                                                                                |
-| Future-dated (`ntc_0020`)    | Treated as not yet published and **excluded** everywhere (list, unread counts, by-id is "not found"). 44 of 45 notices are visible. Uses the device clock.                            |
-
-**Stale / offline behaviour.** Each category feed is persisted, so launch renders saved notices immediately while a refetch runs. If a request fails and there is saved data, the list stays and a banner says "Showing saved notices. Last updated …". It clears on the next success. A load-more failure alone shows an inline footer error, not the banner. With no data and a failure, the user gets a full-screen error with Retry. NetInfo is not used; offline is detected from request failure. `TODO(T2)`: confirm against the merged list.
-
-**Deviations from the PRD**
-
-- **Sentry removed** (owner decision). The leveled logger plus an error boundary replace it. The Stats screen's hidden **Trigger test error** (long-press the version label) proves the boundary.
-- **Stats metrics are minimal and in memory**: request count, failure rate, average latency, last successful sync. No p95, cache hit ratio or persisted history.
-- **`listNoticeRefs` never fails**, so badges and mark-all-read stay deterministic. This is a mock simplification.
-- **FlashList v2** instead of `FlatList`, for the same virtualisation intent with recycling.
-- **Cursor pagination** instead of page numbers.
-- **The "MOCK: use code 123456" hint is always visible** on the login screen, so reviewers with no SMS can sign in. In a real build it would be gated behind `__DEV__` (see "With more time").
-- **"Last successful sync" shows an absolute date on device**, not "2 min ago". Expo Go 58's Hermes ships no `Intl.RelativeTimeFormat`, so `formatRelativeTime` falls back to an absolute date (`formatDate`, which uses `Intl.DateTimeFormat` and works). A shared fix (hand-rolled relative strings, no dependency) is tracked for after T2/T4 merge.
-
-**React Compiler store-naming rule.** The React Compiler is on. It caches any call it believes is pure, so a Zustand store called through a non-`use` name was cached and broke hooks at launch. Rule: functions that call hooks are named `use…`, and stores are `useXStore`. Outside React use `useXStore.getState()`. An ESLint `no-restricted-syntax` guard enforces this.
-
-**Git hooks.** Husky + lint-staged. pre-commit runs ESLint (`--max-warnings=0`), Prettier and the related Jest tests on staged files, then `tsc --noEmit`. pre-push runs the full `npm run check`. `--no-verify` is not used.
-
-**Hashed user id limitation.** The user id is a salted SHA-256 of the phone number, so read state survives logout/login without storing the phone. A 10-digit phone number is brute-forceable, so this is only acceptable as an on-device key. A real backend would issue opaque ids. The session stores the id and the last 4 digits only, and logs are redacted.
+- **Sentry removed** (owner decision) — a levelled logger + an app-wide error boundary replace it. The Stats screen's hidden **Trigger test error** (long-press the version label) throws in render to prove the boundary; the fallback has friendly copy and a "Try again" that re-mounts the route.
+- **Stats metrics are minimal and session-local** (in memory): request count, failure rate, average latency, last successful sync. No p95, cache-hit ratio, or persisted history.
+- **FlashList v2** (not `FlatList`) and **opaque keyset cursor** (not page numbers) — same intent, stable under ties.
+- **Expired notices are shown**, tagged and sorted last, rather than hidden — hiding would drop a third of today's data.
+- **The "MOCK: use code 123456" hint is always visible** so reviewers can sign in without SMS (would be `__DEV__`-only in a real build).
+- **"Last successful sync" shows an absolute date on device.** Expo Go 58's Hermes ships no `Intl.RelativeTimeFormat`, so `formatRelativeTime` falls back to an absolute date via `Intl.DateTimeFormat` (which works). A hand-rolled relative-time fix (no dependency) is a tracked follow-up.
 
 ## Before shipping
 
-- **Tests:** component and integration coverage for the screens, plus end-to-end flows (e.g. Maestro). Only data/state layers and a few component tests exist now.
-- **Crash reporting:** Sentry with source-map upload and release health. It was dropped from scope, and native crash reporting needs a dev build, not Expo Go.
-- **Delivery:** EAS Build and EAS Update, plus CI (typecheck, lint, tests) on pull requests.
-- **EAS preview APK / store builds** so reviewers don't need Expo Go. This is a deliberate non-goal for now (it also removes the SDK-version problem above).
+- **Tests:** screen-level component/integration tests plus end-to-end flows (e.g. Maestro). The current 120 tests cover the data/state layers, list states, auth, detail states, and metrics aggregation.
+- **Crash reporting:** Sentry with source-map upload and release health (native crash reporting needs a dev build, not Expo Go).
+- **Delivery:** EAS Build + EAS Update and CI (typecheck, lint, tests) on pull requests.
+- **EAS preview APK / store builds** so reviewers don't need Expo Go (also removes the SDK-version problem above). A deliberate non-goal for now.
 - **Monitoring and alerts** on crash-free sessions and API failure rate.
-- **Real auth:** server-issued OTP over SMS, rate limiting, opaque user ids, token refresh.
-- **Accessibility audit** with VoiceOver and TalkBack on real devices.
+- **Real auth:** server-issued OTP over SMS, rate limiting, opaque server-issued user ids, token refresh.
+- **Accessibility audit** on real devices with VoiceOver and TalkBack.
 
 ## With more time
 
-- Persist metrics history and add p95 latency and cache-hit ratio.
-- Per-category "mark all read" synced across devices.
+- Persist metrics history; add p95 latency and cache-hit ratio.
 - Push notifications for emergency notices.
-- Localisation, and an offline indicator driven by NetInfo as well as request failures.
+- Localisation; an offline indicator driven by NetInfo as well as request failure.
 - Dark mode.
 - Gate the "MOCK: use code 123456" hint behind `__DEV__` and ship an EAS preview build for reviewers.
 
 ## What to test first
 
-1. Mock API paging and filtering (cursor, ties, the future-dated and expired rules).
+1. Mock API paging and filtering — cursor, ties, and the future-dated / expired rules.
 2. Read-state persistence and per-user isolation.
-3. Stale-banner logic (`hasData && lastFailureAt > lastSuccessAt`). `TODO(T2)`
-4. Mark-all-read scope (covers unloaded pages) and Undo. `TODO(T2)`
+3. Stale-banner logic — `isStale = hasData && lastFailureAt > lastSuccessAt`.
+4. Mark-all-read scope (covers unloaded pages, via `listNoticeRefs`) and Undo.
 5. OTP validation and phone normalisation.
 6. Metrics aggregation from `apiEvents` and the error boundary.
 
-Existing coverage includes metrics aggregation (`src/features/stats/__tests__`), auth (`src/features/auth/api/__tests__`), detail states (`src/features/notices/detail/__tests__`), and the data/state layers. `TODO(T2)`: add the list/stale/mark-all test files once T2 merges.
+---
+
+## Appendix
+
+### The six data edge cases
+
+| Case                                         | Behaviour                                                                                                                                                     |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Very long title (`ntc_0004`)                 | List clamps to 2 lines; detail shows it in full.                                                                                                              |
+| Empty body (`ntc_0008`)                      | List omits the preview line; detail shows "No further details provided." (this record still has an image).                                                    |
+| Expired notices (15)                         | Shown, tagged "Expired", muted, and **sorted after all active notices** (emergency included).                                                                 |
+| No image (`ntc_0004` + 17 others)            | The image block is omitted entirely.                                                                                                                          |
+| Broken image (`ntc_0016`, `example.invalid`) | A reserved 2:1 box shows "Image unavailable" — no crash, no retry loop, no layout jump.                                                                       |
+| Future-dated (`ntc_0020`)                    | Treated as not yet published and **excluded everywhere** (list, unread counts, by-id returns not-found). 44 of 45 notices are visible. Uses the device clock. |
+
+### List ordering and unread badges
+
+- **Ordering:** active notices first, then expired, each group newest-first; ties are broken by `id` so keyset paging is stable. Titles are **not** unique (the same title can appear twice) — rows are keyed by `id`, never title.
+- **Unread badges and mark-all-read** are computed from `listNoticeRefs` (the full dataset), not just loaded pages, so badges are accurate before scrolling and mark-all covers unloaded pages. Badges hide at 0 and cap at "99+". Mark-all is scoped to the selected category and offers Undo.
+
+### Stale / offline behaviour (PRD F4)
+
+- Per-feed health is tracked in an in-memory store (`list/state/feedHealthStore.ts`), reset on app restart. `isStale = hasData && lastFailureAt > lastSuccessAt`; the persisted cache's `dataUpdatedAt` counts as a success, so a restored-offline feed goes stale only when its launch refetch fails.
+- A failed refresh **keeps the saved list** and shows the banner "Showing saved notices. Last updated … May be out of date." with Retry; it clears on the next success.
+- A **load-more** failure alone shows only the inline footer error + Retry — never the banner (the loaded pages are still fresh).
+- With **no data and a failure**, the user sees a full-screen error with Retry. NetInfo is not used; offline is inferred from request failure (`networkMode: 'always'`).
+
+### Privacy and the hashed-id limitation
+
+`userId = SHA-256('melyn-mock-v1:' + E.164)`. This keeps read state across logout/login without storing the phone, and never uses the phone as a query key. The full phone number lives only in the login hook's memory; the session persists only `userId` + `phoneLast4`, and logs are redacted. **Limitation:** a salted SHA-256 of a 10-digit number is brute-forceable, so it is only acceptable as an on-device key — a real backend would issue opaque user ids.
+
+### Conventions
+
+- **React Compiler is on.** Any function that calls a hook must be named `use…`, and Zustand stores are `useXStore` (a non-`use` name gets memoised and breaks hooks — this crashed an early build). Outside React, use `useXStore.getState()`. An ESLint `no-restricted-syntax` rule enforces it.
+- **No `Intl.*` at module top level.** Construct formatters lazily inside functions with a `formatDate` fallback — Hermes lacks some `Intl` constructors (`RelativeTimeFormat`), and an eager top-level build crashes the app on import.
+- **Git hooks are mandatory.** pre-commit: ESLint (`--max-warnings=0`) + Prettier + related Jest tests on staged files, then `tsc --noEmit`. pre-push: full `npm run check`. Never `--no-verify`.
+- **Accessibility is built in:** 44 pt touch targets, labels on rows/chips/actions, and priority / read / expired state conveyed by tag + icon + weight, never colour alone.

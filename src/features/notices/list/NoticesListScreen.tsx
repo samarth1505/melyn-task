@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { FlatList, Pressable } from 'react-native';
 
@@ -13,15 +13,20 @@ import { Spinner } from '@/shared/ui/Spinner';
 
 /**
  * Placeholder notices list. T2 replaces this with the full FlashList feed (filters,
- * badges, stale banner, pagination). For now it shows page-1 titles and taps through to
+ * badges, stale banner, pagination). For now it shows the titles and taps through to
  * detail, which is enough for T3/T4 to navigate the app.
+ *
+ * Uses `useInfiniteQuery` so the cache under `feed(userId, 'all')` is `InfiniteData`,
+ * matching both the real T2 hook and `findCachedNotice` (which scans `data.pages`).
  */
 export function NoticesListScreen() {
   const router = useRouter();
   const userId = useUserId();
-  const query = useQuery({
+  const query = useInfiniteQuery({
     queryKey: userId ? noticeKeys.feed(userId, 'all') : ['notices', 'anonymous', 'all'],
-    queryFn: () => noticesApi.listNotices({ category: 'all', cursor: null }),
+    queryFn: ({ pageParam }) => noticesApi.listNotices({ category: 'all', cursor: pageParam }),
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
     enabled: userId !== null,
   });
 
@@ -41,11 +46,17 @@ export function NoticesListScreen() {
     );
   }
 
+  const items = query.data.pages.flatMap((page) => page.items);
+
   return (
     <Screen padded={false}>
       <FlatList
-        data={query.data.items}
+        data={items}
         keyExtractor={(item) => item.id}
+        onEndReached={() => {
+          if (query.hasNextPage && !query.isFetchingNextPage) query.fetchNextPage();
+        }}
+        onEndReachedThreshold={0.5}
         contentContainerClassName="p-4 gap-2"
         renderItem={({ item }) => (
           <Pressable

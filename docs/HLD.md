@@ -16,7 +16,7 @@ We optimise for the three things the PRD calls out:
 2. **Clear structure.** Data, state and UI are separate layers, and features are isolated so the extras can be deleted without touching the core.
 3. **Explainable scope.** Few, mainstream libraries, each doing one obvious job.
 
-**Non-goals** (from PRD §2, plus our decisions): real backend/auth/SMS, push, admin tooling, multi-community, localisation, tablets, dark-mode polish, and **Sentry** (removed from scope, see §3).
+**Non-goals** (from PRD §2, plus our decisions): real backend/auth/SMS, push, admin tooling, multi-community, localisation, tablets, dark-mode polish, **Sentry** (removed from scope, see §3), and **EAS preview APK / store builds for reviewers (future work)**.
 
 ### 1.1 Data facts (checked against `notices.json`, clock = 2026-12-31T00:00Z)
 
@@ -61,6 +61,7 @@ All decisions were confirmed with the product/engineering owner before drafting.
 | Tests | **jest-expo + React Native Testing Library** on data/state layers, plus a few list-state component tests | Highest-value correctness checks with low setup. | E2E (Maestro); no tests |
 | Quality gates | **Local scripts only**: `npm run check` = typecheck + lint + test | Owner decision. | GitHub Actions; Husky |
 | Git | **`main` is the integration branch.** T1 lands on `main`; T2–T4 branch from `origin/main` and are squash-merged back, one commit per task. | — | Stacked PRs; a throwaway `samarth1505/dweq0` branch (dropped) |
+| Run paths | **Expo Go (SDK 58)** · fallback **Expo Go 58 from [expo.dev/go](https://expo.dev/go)** for simulators/emulators whose store Expo Go has moved on · dev build via **`npm run ios:native` / `npm run android:native`** (`expo run:*`, native folders generated locally and gitignored) | Keeps the reviewer on Expo Go while surviving the store SDK bump (R-1); the dev build needs no Expo Go at all | EAS preview/store build (future, §1 non-goal) |
 
 Library versions: "latest stable at scaffold time", installed with `npx expo install` so they match the SDK and are pinned in `package.json` by T1.
 
@@ -488,3 +489,4 @@ Tests inject `now = 2026-12-31T00:00:00Z`, a deterministic `random`, and an inst
 | Expired-at-bottom departs from literal "newest first" | Stated in README; one-line revert in the sort. |
 | Hashed phone id is guessable | Device-local only; documented; a real backend issues ids. |
 | NativeWind / Expo SDK version churn | T1 installs via `npx expo install` and follows the NativeWind install guide for that SDK; versions pinned. |
+| **R-1: store Expo Go only runs the latest SDK.** SDK 59 is expected early Jan 2027; after that, store Expo Go rejects our SDK 58 app ("Project is incompatible with this version of Expo Go"). | Stay on SDK 58 (real-user reach is set by Android `minSdk 24` / Android 7+, not the Expo SDK). For reviewers: install the **SDK 58 Expo Go from [expo.dev/go](https://expo.dev/go)** on simulators/emulators, or use the **dev build** (`npm run ios:native` / `npm run android:native`) which needs no Expo Go. README documents both (see §2 Run paths). EAS preview build is future work (§1). |

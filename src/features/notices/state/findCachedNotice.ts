@@ -20,7 +20,9 @@ export function findCachedNotice(
     queryKey: ['notices', userId],
   });
   for (const [, data] of entries) {
-    if (!data) continue;
+    // Defensive: only infinite-query caches have `pages`. A cache under this key with
+    // another shape (e.g. a non-paginated query) must be skipped, not crash the scan.
+    if (!data || !Array.isArray(data.pages)) continue;
     for (const page of data.pages) {
       const hit = page.items.find((n) => n.id === id);
       if (hit) return hit;

@@ -70,7 +70,7 @@ export function LoginScreen() {
                 className={INPUT_CLASS}
                 value={flow.otp}
                 onChangeText={flow.setOtp}
-                placeholder="123456"
+                placeholder="••••••"
                 keyboardType="number-pad"
                 textContentType="oneTimeCode"
                 autoComplete="sms-otp"

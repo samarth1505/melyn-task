@@ -85,6 +85,9 @@ export function useLoginFlow() {
     setIsSubmitting(true);
     try {
       const { resendAvailableAt: resendAt } = await requestOtp(toE164(phone));
+      // A fresh code is on its way: clear any stale input and wrong-code error.
+      setOtpRaw('');
+      setOtpError(null);
       startCooldown(resendAt);
     } finally {
       setIsSubmitting(false);

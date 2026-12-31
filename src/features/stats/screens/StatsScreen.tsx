@@ -84,7 +84,14 @@ export function StatsScreen() {
               When on, ~1 in 5 list/detail requests fail, to exercise the error and offline states.
             </AppText>
           </View>
-          <View pointerEvents="none" importantForAccessibility="no-hide-descendants">
+          {/* The Pressable above is the accessible "switch"; hide the decorative native
+              Switch from screen readers on both platforms (importantForAccessibility is
+              Android-only, accessibilityElementsHidden is iOS-only) so it isn't read twice. */}
+          <View
+            pointerEvents="none"
+            importantForAccessibility="no-hide-descendants"
+            accessibilityElementsHidden
+          >
             <Switch value={failuresEnabled} />
           </View>
         </Pressable>

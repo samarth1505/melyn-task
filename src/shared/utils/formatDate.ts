@@ -27,13 +27,18 @@ const DIVISIONS: { amount: number; unit: Intl.RelativeTimeFormatUnit }[] = [
   { amount: Number.POSITIVE_INFINITY, unit: 'years' },
 ];
 
-const relativeFormatter = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+let _relativeFormatter: Intl.RelativeTimeFormat | null = null;
+const getRelativeFormatter = () =>
+  (_relativeFormatter ??= new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }));
 
 /**
  * Relative time from `iso` to `now`, e.g. "2 hours ago" / "just now".
  * Used by the Stats screen for "last successful sync".
  */
-export function formatRelativeTime(iso: string | number | null | undefined, now: number = Date.now()): string {
+export function formatRelativeTime(
+  iso: string | number | null | undefined,
+  now: number = Date.now(),
+): string {
   if (iso == null) return '';
   const then = typeof iso === 'number' ? iso : new Date(iso).getTime();
   if (Number.isNaN(then)) return '';
@@ -43,7 +48,7 @@ export function formatRelativeTime(iso: string | number | null | undefined, now:
 
   for (const division of DIVISIONS) {
     if (Math.abs(duration) < division.amount) {
-      return relativeFormatter.format(Math.round(duration), division.unit);
+      return getRelativeFormatter().format(Math.round(duration), division.unit);
     }
     duration /= division.amount;
   }

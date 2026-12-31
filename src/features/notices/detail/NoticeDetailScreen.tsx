@@ -1,35 +1,49 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/state/sessionStore';
-// eslint-disable-next-line no-restricted-imports -- T1 placeholder; T3 replaces this with the useNotice hook.
-import { noticesApi } from '@/features/notices/api';
-import { findCachedNotice } from '@/features/notices/state/findCachedNotice';
-import { noticeKeys } from '@/features/notices/state/queryKeys';
+import { categoryLabel } from '@/features/notices/model/categories';
 import { useReadStore } from '@/features/notices/state/readStore';
+import { isApiError } from '@/shared/errors/errors';
 import { AppText } from '@/shared/ui/AppText';
+import { Button } from '@/shared/ui/Button';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Screen } from '@/shared/ui/Screen';
-import { Spinner } from '@/shared/ui/Spinner';
+import { Skeleton } from '@/shared/ui/Skeleton';
+import { Tag } from '@/shared/ui/Tag';
+import { formatDate } from '@/shared/utils/formatDate';
+
+import { NoticeImage } from './components/NoticeImage';
+import { useNotice } from './hooks/useNotice';
+
+/** Loading skeleton that mirrors the loaded layout (reserved image box + text lines). */
+function DetailSkeleton() {
+  return (
+    <View className="gap-4" accessibilityLabel="Loading notice" accessibilityRole="progressbar">
+      <Skeleton className="h-7 w-3/4" />
+      <Skeleton className="h-4 w-1/3" />
+      <Skeleton className="aspect-[2/1] w-full" />
+      <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-4 w-2/3" />
+    </View>
+  );
+}
 
 /**
- * Placeholder notice detail. T3 replaces this with the full detail layout (tags, image,
- * body, NotFound vs error states). For now it shows the title and marks the notice read,
- * which proves the read-state round-trip between screens.
+ * Notice detail (HLD §9.2, §10). Replaces the T1 placeholder.
+ *
+ * Seeded from the list cache via {@link useNotice}, so opening from the list is instant;
+ * a cold deep link gets real loading / NotFound / error states. Marks the notice read
+ * once data is available, so the list shows it read immediately on Back.
  */
 export function NoticeDetailScreen({ id }: { id: string }) {
+  const router = useRouter();
   const userId = useUserId();
-  const queryClient = useQueryClient();
-
-  const query = useQuery({
-    queryKey: userId ? noticeKeys.byId(userId, id) : ['notice', 'anonymous', id],
-    queryFn: () => noticesApi.getNotice(id),
-    enabled: userId !== null,
-    initialData: () => (userId ? findCachedNotice(queryClient, userId, id) : undefined),
-  });
-
-  const notice = query.data;
+  // Destructured so the fields keep stable types across the state branches below
+  // (the raw query is a discriminated union that narrows awkwardly with `initialData`).
+  const { data: notice, isPending, isError, error, refetch } = useNotice(userId ?? '', id);
 
   useEffect(() => {
     if (notice && userId) {
@@ -37,28 +51,74 @@ export function NoticeDetailScreen({ id }: { id: string }) {
     }
   }, [notice, userId]);
 
-  if (query.isPending) {
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  };
+
+  // Cache miss, still fetching: skeleton.
+  if (isPending) {
     return (
       <Screen>
-        <Spinner label="Loading notice" />
+        <DetailSkeleton />
       </Screen>
     );
   }
 
-  if (query.isError || !notice) {
+  if (isError && !notice) {
+    const notFound = isApiError(error) && error.kind === 'not-found';
+    if (notFound) {
+      return (
+        <Screen>
+          <View className="flex-1 items-center justify-center gap-4 p-8">
+            <AppText variant="subtitle" className="text-center">
+              This notice isn&apos;t available
+            </AppText>
+            <Button title="Back" onPress={goBack} className="px-6" />
+          </View>
+        </Screen>
+      );
+    }
     return (
       <Screen>
-        <ErrorState message="Couldn't load this notice." onRetry={() => query.refetch()} />
+        <ErrorState
+          title="Couldn't load this notice"
+          message="Check your connection and try again."
+          onRetry={() => refetch()}
+        />
       </Screen>
     );
   }
+
+  // Past the guards above, the query has resolved with data (a cached hit that failed a
+  // background refetch still renders here, keeping the stale copy visible).
+  const hasBody = notice.body.trim().length > 0;
 
   return (
-    <Screen>
-      <View className="gap-3">
+    <Screen padded={false}>
+      <ScrollView contentContainerClassName="gap-4 px-4 py-3" showsVerticalScrollIndicator={false}>
         <AppText variant="title">{notice.title}</AppText>
-        <AppText variant="meta">Placeholder detail (T3 adds the full layout).</AppText>
-      </View>
+
+        <View className="flex-row flex-wrap items-center gap-2">
+          {notice.priority === 'high' ? <Tag label="High priority" tone="accent" /> : null}
+          {notice.isExpired ? <Tag label="Expired" tone="muted" /> : null}
+          <Tag label={categoryLabel(notice.category)} tone="neutral" />
+        </View>
+
+        <AppText variant="meta">
+          {notice.department} · {formatDate(notice.publishedAt)}
+        </AppText>
+
+        {notice.imageUrl ? <NoticeImage url={notice.imageUrl} alt={notice.title} /> : null}
+
+        {hasBody ? (
+          <AppText variant="body">{notice.body}</AppText>
+        ) : (
+          <AppText variant="meta" muted>
+            No further details provided.
+          </AppText>
+        )}
+      </ScrollView>
     </Screen>
   );
 }

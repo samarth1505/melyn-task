@@ -9,6 +9,6 @@ function parseBool(value: string | undefined, fallback: boolean): boolean {
 }
 
 export const env = {
-  /** Initial value for `devSettingsStore.failuresEnabled`. Defaults to `true`. */
+  /** Initial value for `useDevSettingsStore.failuresEnabled`. Defaults to `true`. */
   mockFailuresEnabled: parseBool(process.env.EXPO_PUBLIC_MOCK_FAILURES_ENABLED, true),
 } as const;

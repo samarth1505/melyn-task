@@ -1,4 +1,4 @@
-import { devSettingsStore } from '@/shared/config/devSettingsStore';
+import { useDevSettingsStore } from '@/shared/config/devSettingsStore';
 import { sleep } from '@/shared/utils/sleep';
 
 import { withInstrumentation } from './instrument';
@@ -18,7 +18,7 @@ export const noticesApi: NoticesApi = withInstrumentation(
     sleep,
     delayMs: [400, 900],
     failureRate: 0.2,
-    failuresEnabled: () => devSettingsStore.getState().failuresEnabled,
+    failuresEnabled: () => useDevSettingsStore.getState().failuresEnabled,
     pageSize: 10,
   }),
 );

@@ -30,7 +30,7 @@ interface SessionState {
  * Session store, persisted to SecureStore. Logout clears only this store; read state
  * and the query cache stay (keyed per user), so signing back in restores them.
  */
-export const sessionStore = create<SessionState>()(
+export const useSessionStore = create<SessionState>()(
   persist(
     (set) => ({
       session: null,
@@ -49,7 +49,7 @@ export const sessionStore = create<SessionState>()(
       storage: secureJSONStorage(),
       partialize: (state) => ({ session: state.session }),
       onRehydrateStorage: () => () => {
-        sessionStore.setState({ hydrated: true });
+        useSessionStore.setState({ hydrated: true });
       },
     },
   ),
@@ -57,8 +57,8 @@ export const sessionStore = create<SessionState>()(
 
 /** Is a user currently signed in? (non-reactive) */
 export function isSignedIn(): boolean {
-  return sessionStore.getState().session !== null;
+  return useSessionStore.getState().session !== null;
 }
 
 /** Reactive current userId, or `null` when signed out. */
-export const useUserId = (): string | null => sessionStore((s) => s.session?.userId ?? null);
+export const useUserId = (): string | null => useSessionStore((s) => s.session?.userId ?? null);

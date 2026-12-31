@@ -60,7 +60,7 @@ All decisions were confirmed with the product/engineering owner before drafting.
 | Lint / format / types | **ESLint** (`eslint-config-expo` flat) + **Prettier** (+ `prettier-plugin-tailwindcss`); TS `strict` + `noUncheckedIndexedAccess` | Mainstream, with an RN hooks ruleset. | Biome |
 | Tests | **jest-expo + React Native Testing Library** on data/state layers, plus a few list-state component tests | Highest-value correctness checks with low setup. | E2E (Maestro); no tests |
 | Quality gates | **Local scripts only**: `npm run check` = typecheck + lint + test | Owner decision. | GitHub Actions; Husky |
-| Git | One branch (`samarth1505/dweq0`), one commit per task. T2–T4 are built in parallel workspaces and squash-merged back. | — | Stacked PRs |
+| Git | **`main` is the integration branch.** T1 lands on `main`; T2–T4 branch from `origin/main` and are squash-merged back, one commit per task. | — | Stacked PRs; a throwaway `samarth1505/dweq0` branch (dropped) |
 
 Library versions: "latest stable at scaffold time", installed with `npx expo install` so they match the SDK and are pinned in `package.json` by T1.
 
@@ -93,9 +93,9 @@ flowchart TB
 
   subgraph State["State layer (hooks + stores)"]
     Q["TanStack Query<br/>notices feeds · notice by id · refs"]
-    RS[readStore]
-    SS[sessionStore]
-    DS[devSettingsStore]
+    RS[useReadStore]
+    SS[useSessionStore]
+    DS[useDevSettingsStore]
     MS[metricsStore]
   end
 
@@ -127,7 +127,7 @@ flowchart TB
 1. Only `features/notices/api/mockNoticesApi.ts` imports `src/data/notices.json`.
 2. UI components never import from any `api/` folder. They use hooks from `state/` or the feature's `hooks/`.
 3. Snake_case exists only in the DTO type and the mapper. Everything above the data layer is camelCase.
-4. Extras (`auth`, `stats`) depend on shared contracts only. Core notices code never imports from them. The only exception is `sessionStore`, which the core reads to get `userId`.
+4. Extras (`auth`, `stats`) depend on shared contracts only. Core notices code never imports from them. The only exception is `useSessionStore`, which the core reads to get `userId`.
 
 **Swappability:** replacing the mock with a real backend means writing `createHttpNoticesApi(): NoticesApi` and changing one line in `features/notices/api/index.ts`.
 
@@ -223,7 +223,7 @@ createMockNoticesApi(deps: {
   sleep: (ms: number) => Promise<void>;
   delayMs: [min: number, max: number];// [400, 900]
   failureRate: number;                // 0.2
-  failuresEnabled: () => boolean;     // reads devSettingsStore at call time
+  failuresEnabled: () => boolean;     // reads useDevSettingsStore at call time
   pageSize: number;                   // 10
 }): NoticesApi
 ```
@@ -263,7 +263,7 @@ type ApiEvent = { op: 'listNotices' | 'getNotice' | 'listNoticeRefs';
 Subscribers: `logger` (T1) and `metricsStore` (T4). New consumers subscribe, so the API code never changes for them.
 
 `features/notices/api/index.ts` exports the app singleton:
-`noticesApi = withInstrumentation(createMockNoticesApi({ now: () => new Date(), random: Math.random, failuresEnabled: () => devSettingsStore.getState().failuresEnabled, ... }))`.
+`noticesApi = withInstrumentation(createMockNoticesApi({ now: () => new Date(), random: Math.random, failuresEnabled: () => useDevSettingsStore.getState().failuresEnabled, ... }))`.
 
 ### 6.5 Mock auth (`features/auth/api`, labelled MOCK)
 
@@ -341,9 +341,9 @@ isStale = hasData && lastFailureAt > lastSuccessAt
 
 | Store | Persist | Shape / API | Notes |
 |---|---|---|---|
-| `sessionStore` (T1) | SecureStore | `session: Session \| null`, `hydrated`, `signIn(session)`, `signOut()` | `useUserId()` selector |
-| `readStore` (T1) | AsyncStorage | `byUser`, `markRead(userId,id)`, `markManyRead(userId,ids) → newlyMarked[]`, `unmarkMany(userId,ids)` | `useIsRead(id)`: each row subscribes to its own boolean, so marking one notice re-renders one row |
-| `devSettingsStore` (T1) | AsyncStorage | `failuresEnabled`, `setFailuresEnabled()` | Default from `EXPO_PUBLIC_MOCK_FAILURES_ENABLED` (default `true`) |
+| `useSessionStore` (T1) | SecureStore | `session: Session \| null`, `hydrated`, `signIn(session)`, `signOut()` | `useUserId()` selector |
+| `useReadStore` (T1) | AsyncStorage | `byUser`, `markRead(userId,id)`, `markManyRead(userId,ids) → newlyMarked[]`, `unmarkMany(userId,ids)` | `useIsRead(id)`: each row subscribes to its own boolean, so marking one notice re-renders one row |
+| `useDevSettingsStore` (T1) | AsyncStorage | `failuresEnabled`, `setFailuresEnabled()` | Default from `EXPO_PUBLIC_MOCK_FAILURES_ENABLED` (default `true`) |
 | `metricsStore` (T4) | none (session) | `requestCount, failureCount, totalLatencyMs, lastSuccessAt`, derived `failureRate`, `avgLatencyMs` | Fed by `apiEvents` |
 
 **Hydration gate:** `app/_layout.tsx` keeps the splash screen (`expo-splash-screen`) up until the session, read state, dev settings and query cache have rehydrated. This prevents an unread flash or a login flash on launch.
@@ -354,7 +354,7 @@ isStale = hasData && lastFailureAt > lastSuccessAt
 - `useUnreadCounts()` (T2) = `refs` minus the user's read map, grouped by category. `all` = total. Shown hidden at 0 and capped at "99+".
 - `useMarkAllRead(category)` (T2): ids = refs in the category (future-dated are already excluded; expired are included), then `newlyMarked = markManyRead(userId, ids)`. A toast "Marked N as read" offers **Undo**, which runs `unmarkMany(userId, newlyMarked)`. Undo restores only what this action changed.
 - The button is disabled when the category's unread count is 0.
-- Rows and badges update immediately because everything reads from `readStore`.
+- Rows and badges update immediately because everything reads from `useReadStore`.
 
 ---
 
@@ -375,7 +375,7 @@ isStale = hasData && lastFailureAt > lastSuccessAt
 ```
 
 - Providers (outer to inner): `GestureHandlerRootView` → `SafeAreaProvider` → `PersistQueryClientProvider` → `Stack` + `<Toaster />`.
-- `HeaderActions` (T1, shared) shows "Stats" and "Log out" (`sessionStore.signOut()`). After logout the gate shows Login automatically.
+- `HeaderActions` (T1, shared) shows "Stats" and "Log out" (`useSessionStore.signOut()`). After logout the gate shows Login automatically.
 - `app/_layout.tsx` exports Expo Router's `ErrorBoundary`, which renders `ErrorFallback` (T4) with a "Try again" action.
 - T1 ships a **placeholder Login** with a "Continue (dev)" button that signs in a fixed dev session, so T2 and T4 can work past the gate before T3 lands.
 
@@ -438,7 +438,7 @@ Marking read: on first successful render with data, `markRead(userId, id)` runs 
   - Level: `debug` in `__DEV__`, `warn` in production, silent under Jest.
   - `redact()` masks keys `phone`, `otp`, `code`, `e164`. Callers must never pass them anyway.
   - Logs: every API call (op, category, hasCursor, durationMs, outcome) via `apiEvents`, auth transitions (signed in/out, no phone), store hydration, and caught errors.
-- **Stats screen** (T4): request count, failure rate, avg latency, last successful sync (relative time), the **Simulate failures** switch (`devSettingsStore`), and a **Trigger test error** button that throws during render to show `ErrorFallback`.
+- **Stats screen** (T4): request count, failure rate, avg latency, last successful sync (relative time), the **Simulate failures** switch (`useDevSettingsStore`), and a **Trigger test error** button that throws during render to show `ErrorFallback`.
 - **Error boundary**: catches render errors app-wide. The fallback has a friendly message and "Try again". No unhandled promise rejections, because every async call is awaited inside TanStack or a try/catch that lands in a UI state.
 
 ---
@@ -467,7 +467,7 @@ Marking read: on first successful render with data, `markRead(userId, id)` runs 
 
 | Owner | Tests |
 |---|---|
-| T1 | **Mock API**: paging through all 44 with no repeats or gaps; per-category totals (14/12/11/7); active-before-expired ordering; the `ntc_0004`/`ntc_0019` tie order; `ntc_0020` excluded everywhere; `asOf` pinned across pages; failure injection with a stubbed `random` (fails at 0.1, passes at 0.5, never when disabled); refs never fail; `InvalidCursorError`; `getNotice` NotFound for unknown and future ids. **Cursor** round-trip. **Mapper**. **readStore**: mark, mark-many returns only newly marked, unmark, per-user isolation. **redact**. |
+| T1 | **Mock API**: paging through all 44 with no repeats or gaps; per-category totals (14/12/11/7); active-before-expired ordering; the `ntc_0004`/`ntc_0019` tie order; `ntc_0020` excluded everywhere; `asOf` pinned across pages; failure injection with a stubbed `random` (fails at 0.1, passes at 0.5, never when disabled); refs never fail; `InvalidCursorError`; `getNotice` NotFound for unknown and future ids. **Cursor** round-trip. **Mapper**. **useReadStore**: mark, mark-many returns only newly marked, unmark, per-user isolation. **redact**. |
 | T2 | Stale rule transitions; unread counts and the 99+ cap; mark-all scope + undo; component tests for list states (loading, empty-category + Show all, initial error, load-more error keeps items) using a fake `NoticesApi`. |
 | T3 | Phone normalisation/validation; OTP verify ok/wrong; `userId` deterministic and phone-free; detail states incl. image-failed and empty body. |
 | T4 | Metrics aggregation from `apiEvents`. |

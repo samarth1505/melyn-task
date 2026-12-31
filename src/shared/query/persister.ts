@@ -22,7 +22,11 @@ export const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> = {
   maxAge: SEVEN_DAYS_MS,
   buster: QUERY_CACHE_BUSTER,
   dehydrateOptions: {
+    // Keep any notices-domain query that still holds data, even if its latest status is
+    // `error`. A failed background refetch flips status to `error` without clearing the
+    // data, so gating on `status === 'success'` would drop the feed from the persisted
+    // cache and lose the offline/stale experience after a restart (blocker B-2, PRD F4).
     shouldDehydrateQuery: (query) =>
-      query.state.status === 'success' && isPersistableNoticeKey(query.queryKey),
+      query.state.data !== undefined && isPersistableNoticeKey(query.queryKey),
   },
 };

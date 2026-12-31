@@ -7,7 +7,7 @@ import { useUserId } from '@/features/auth/state/sessionStore';
 import { noticesApi } from '@/features/notices/api';
 import { findCachedNotice } from '@/features/notices/state/findCachedNotice';
 import { noticeKeys } from '@/features/notices/state/queryKeys';
-import { readStore } from '@/features/notices/state/readStore';
+import { useReadStore } from '@/features/notices/state/readStore';
 import { AppText } from '@/shared/ui/AppText';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Screen } from '@/shared/ui/Screen';
@@ -33,7 +33,7 @@ export function NoticeDetailScreen({ id }: { id: string }) {
 
   useEffect(() => {
     if (notice && userId) {
-      readStore.getState().markRead(userId, notice.id);
+      useReadStore.getState().markRead(userId, notice.id);
     }
   }, [notice, userId]);
 

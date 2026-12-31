@@ -17,7 +17,7 @@ interface DevSettingsState {
  * Developer settings, persisted to AsyncStorage. The mock API reads `failuresEnabled`
  * at call time via `getState()`, and the Stats screen toggles it.
  */
-export const devSettingsStore = create<DevSettingsState>()(
+export const useDevSettingsStore = create<DevSettingsState>()(
   persist(
     (set) => ({
       failuresEnabled: env.mockFailuresEnabled,
@@ -30,11 +30,11 @@ export const devSettingsStore = create<DevSettingsState>()(
       // Only persist the setting itself, not the transient `hydrated` flag.
       partialize: (state) => ({ failuresEnabled: state.failuresEnabled }),
       onRehydrateStorage: () => () => {
-        devSettingsStore.setState({ hydrated: true });
+        useDevSettingsStore.setState({ hydrated: true });
       },
     },
   ),
 );
 
 /** Reactive hook for the failures switch. */
-export const useFailuresEnabled = () => devSettingsStore((s) => s.failuresEnabled);
+export const useFailuresEnabled = () => useDevSettingsStore((s) => s.failuresEnabled);

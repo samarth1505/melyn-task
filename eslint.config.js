@@ -14,6 +14,27 @@ const API_IMPORT = {
   message: 'UI components must not import from api/. Use a hook from state/ or the feature hooks/.',
 };
 
+/**
+ * React Compiler guard (blocker B-1). A Zustand store created with `create(...)` is a
+ * hook: the compiler only treats a call as a hook when its name starts with `use`, so a
+ * store bound to a non-`use` name gets memoised and the UI stops updating (crash on
+ * launch). Force every `create(...)` / `create()(...)` binding to be `use`-prefixed.
+ */
+const STORE_NAME_MESSAGE =
+  'Zustand stores are hooks: name them use* (e.g. useSessionStore) or the React Compiler will cache the call and break updates (see SHARED_CONTEXT §5.4 / B-1).';
+const ZUSTAND_STORE_NAMING = [
+  // const x = create(() => ...)
+  {
+    selector: "VariableDeclarator[id.name!=/^use/][init.callee.name='create']",
+    message: STORE_NAME_MESSAGE,
+  },
+  // const x = create<T>()(...)  (curried form used with middleware)
+  {
+    selector: "VariableDeclarator[id.name!=/^use/][init.callee.callee.name='create']",
+    message: STORE_NAME_MESSAGE,
+  },
+];
+
 module.exports = [
   ...expoConfig,
   eslintConfigPrettier,
@@ -24,6 +45,13 @@ module.exports = [
     // Layer rule 1: notices.json is off-limits everywhere by default.
     rules: {
       'no-restricted-imports': ['error', { patterns: [JSON_DATA_IMPORT] }],
+    },
+  },
+  {
+    // Blocker B-1 regression guard: enforce use*-named Zustand stores.
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': ['error', ...ZUSTAND_STORE_NAMING],
     },
   },
   {

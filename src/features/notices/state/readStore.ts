@@ -24,7 +24,7 @@ interface ReadState {
  * Persisted read state, keyed per user so read status survives logout/login and is
  * isolated between users on the same device (PRD §12).
  */
-export const readStore = create<ReadState>()(
+export const useReadStore = create<ReadState>()(
   persist(
     (set, get) => ({
       byUser: {},
@@ -73,7 +73,7 @@ export const readStore = create<ReadState>()(
       storage: asyncJSONStorage(),
       partialize: (state) => ({ byUser: state.byUser }),
       onRehydrateStorage: () => () => {
-        readStore.setState({ hydrated: true });
+        useReadStore.setState({ hydrated: true });
       },
     },
   ),
@@ -85,5 +85,5 @@ export const readStore = create<ReadState>()(
  */
 export function useIsRead(noticeId: string): boolean {
   const userId = useUserId();
-  return readStore((s) => (userId ? s.byUser[userId]?.[noticeId] !== undefined : false));
+  return useReadStore((s) => (userId ? s.byUser[userId]?.[noticeId] !== undefined : false));
 }

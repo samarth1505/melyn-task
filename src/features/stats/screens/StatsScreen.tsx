@@ -1,6 +1,6 @@
 import { Switch, View } from 'react-native';
 
-import { devSettingsStore, useFailuresEnabled } from '@/shared/config/devSettingsStore';
+import { useDevSettingsStore, useFailuresEnabled } from '@/shared/config/devSettingsStore';
 import { AppText } from '@/shared/ui/AppText';
 import { Screen } from '@/shared/ui/Screen';
 
@@ -22,7 +22,7 @@ export function StatsScreen() {
           </View>
           <Switch
             value={failuresEnabled}
-            onValueChange={(v) => devSettingsStore.getState().setFailuresEnabled(v)}
+            onValueChange={(v) => useDevSettingsStore.getState().setFailuresEnabled(v)}
             accessibilityLabel="Simulate failures"
           />
         </View>

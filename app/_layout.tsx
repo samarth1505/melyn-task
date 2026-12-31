@@ -10,10 +10,10 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Toaster } from 'sonner-native';
 
-import { sessionStore } from '@/features/auth/state/sessionStore';
-import { readStore } from '@/features/notices/state/readStore';
+import { useSessionStore } from '@/features/auth/state/sessionStore';
+import { useReadStore } from '@/features/notices/state/readStore';
 import { startMetricsCollection } from '@/features/stats/startMetricsCollection';
-import { devSettingsStore } from '@/shared/config/devSettingsStore';
+import { useDevSettingsStore } from '@/shared/config/devSettingsStore';
 import { initApiLogging } from '@/shared/logger/logger';
 import { persistOptions } from '@/shared/query/persister';
 import { queryClient } from '@/shared/query/queryClient';
@@ -53,10 +53,10 @@ export default function RootLayout() {
  */
 function RootNavigator() {
   const isRestoring = useIsRestoring();
-  const sessionHydrated = sessionStore((s) => s.hydrated);
-  const readHydrated = readStore((s) => s.hydrated);
-  const devHydrated = devSettingsStore((s) => s.hydrated);
-  const signedIn = sessionStore((s) => s.session !== null);
+  const sessionHydrated = useSessionStore((s) => s.hydrated);
+  const readHydrated = useReadStore((s) => s.hydrated);
+  const devHydrated = useDevSettingsStore((s) => s.hydrated);
+  const signedIn = useSessionStore((s) => s.session !== null);
 
   const ready = !isRestoring && sessionHydrated && readHydrated && devHydrated;
 

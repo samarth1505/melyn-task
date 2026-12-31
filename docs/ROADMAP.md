@@ -14,7 +14,7 @@ flowchart LR
   T1["T1 · Foundation<br/>contracts frozen"] --> T2["T2 · Notices list<br/>F1 · F4 · F8"]
   T1 --> T3["T3 · Detail + Login<br/>F2 · F5 · F6"]
   T1 --> T4["T4 · Stats + Delivery<br/>F7 (no Sentry) · F9"]
-  T2 --> M["Integrate on<br/>samarth1505/dweq0"]
+  T2 --> M["Integrate on<br/>main"]
   T3 --> M
   T4 --> M
 ```
@@ -70,7 +70,7 @@ flowchart LR
 ### Exit criteria (contract freeze)
 - `npm run check` passes. The app boots on the iOS simulator and the Android emulator in Expo Go: dev login → placeholder list → placeholder detail → back → Stats.
 - Every contract in HLD §6–§7 is exported and documented with TSDoc.
-- Committed on `samarth1505/dweq0` as **one commit**: `feat(foundation): scaffold, mock API, stores, routing`.
+- Committed on `main` as **one commit**: `feat(foundation): scaffold, mock API, stores, routing`.
 
 ---
 
@@ -160,7 +160,7 @@ Each section works as a self-contained brief for its workspace.
 3. **No new dependencies** without lead approval (T1 installs everything known).
 4. **Test against fakes, not each other.** T2 and T3 work behind T1's dev login, and T2 tests use a fake `NoticesApi`. No task waits on another.
 5. **a11y is built in, not bolted on.** T2 and T3 meet the a11y criteria in their own components. T4's final pass is an audit and fixes go back to the owner.
-6. **Integration** on `samarth1505/dweq0`, in order T2 → T3 → T4:
+6. **Integration** on `main`, in order T2 → T3 → T4:
    ```
    git merge --squash <task-branch> && git commit   # one commit per task
    npm run check                                    # after each merge

@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
-import { sessionStore } from '@/features/auth/state/sessionStore';
+import { useSessionStore } from '@/features/auth/state/sessionStore';
 
 import { AppText } from './AppText';
 
@@ -24,7 +24,7 @@ export function HeaderActions() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Log out"
-        onPress={() => sessionStore.getState().signOut()}
+        onPress={() => useSessionStore.getState().signOut()}
         className="min-h-touch min-w-touch items-center justify-center px-2"
       >
         <AppText className="text-base font-semibold text-primary">Log out</AppText>

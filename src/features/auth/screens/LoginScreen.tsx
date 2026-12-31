@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { sessionStore } from '@/features/auth/state/sessionStore';
+import { useSessionStore } from '@/features/auth/state/sessionStore';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { Screen } from '@/shared/ui/Screen';
@@ -18,7 +18,7 @@ const DEV_SESSION = {
  * auth gate before T3 lands.
  */
 export function LoginScreen() {
-  const signIn = sessionStore((s) => s.signIn);
+  const signIn = useSessionStore((s) => s.signIn);
   return (
     <Screen>
       <View className="flex-1 items-center justify-center gap-6">

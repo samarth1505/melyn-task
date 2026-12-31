@@ -1,9 +1,23 @@
+import { apiEvents } from '@/shared/events/apiEvents';
+
+import { useMetricsStore } from './state/metricsStore';
+
+let unsubscribe: (() => void) | null = null;
+
 /**
- * Placeholder. T4 replaces this with a subscription to `apiEvents` that aggregates
- * metrics into `metricsStore`. Called once from `app/_layout.tsx`.
- *
- * It is idempotent and must stay a no-op here so the app boots before T4 lands.
+ * Subscribe the metrics store to the API event stream. Idempotent: repeated calls
+ * (fast refresh, remounts) keep a single subscription. Returns an unsubscribe function
+ * that also allows a later call to subscribe again.
  */
-export function startMetricsCollection(): void {
-  // no-op (T4)
+export function startMetricsCollection(): () => void {
+  if (!unsubscribe) {
+    const off = apiEvents.subscribe((event) => {
+      useMetricsStore.getState().record(event.outcome, event.durationMs);
+    });
+    unsubscribe = () => {
+      off();
+      unsubscribe = null;
+    };
+  }
+  return unsubscribe;
 }

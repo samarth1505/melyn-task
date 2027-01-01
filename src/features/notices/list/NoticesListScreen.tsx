@@ -1,7 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import { useIsFocused, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, findNodeHandle, View } from 'react-native';
 
 import { CATEGORY_LABELS } from '@/features/notices/model/categories';
 import type { CategoryFilter } from '@/features/notices/model/types';
@@ -13,6 +13,7 @@ import { CategoryChips } from './components/CategoryChips';
 import { ListFooter } from './components/ListFooter';
 import { ListHeader } from './components/ListHeader';
 import { ListSkeleton } from './components/ListSkeleton';
+import { MoreActionsSheet, type MoreActionsSheetHandle } from './components/MoreActionsSheet';
 import { NoticeRow } from './components/NoticeRow';
 import { StaleBanner } from './components/StaleBanner';
 import { useMarkAllRead } from './hooks/useMarkAllRead';
@@ -34,6 +35,18 @@ export function NoticesListScreen() {
   const counts = useUnreadCounts();
   const { unreadCount, markAllRead } = useMarkAllRead(category);
   const isFocused = useIsFocused();
+  const sheetRef = useRef<MoreActionsSheetHandle>(null);
+  const moreButtonRef = useRef<View>(null);
+
+  // When the sheet closes, screen-reader focus goes back to the three-dot button (CR-002 §4).
+  const returnFocusToMoreButton = () => {
+    const node = findNodeHandle(moreButtonRef.current);
+    if (node) AccessibilityInfo.setAccessibilityFocus(node);
+  };
+  const markAllAndClose = () => {
+    markAllRead();
+    sheetRef.current?.dismiss();
+  };
 
   // The entrance plays for the first screenful only (never on pagination, refresh or
   // returning to the list): armed at mount, closed shortly after rows first appear.
@@ -102,13 +115,24 @@ export function NoticesListScreen() {
 
   return (
     <Screen padded={false} edges={['top', 'bottom']}>
-      <ListHeader category={category} unreadCount={unreadCount} onMarkAllRead={markAllRead} />
+      <ListHeader
+        totalUnread={counts.all}
+        onMoreActions={() => sheetRef.current?.present()}
+        moreButtonRef={moreButtonRef}
+      />
       <CategoryChips selected={category} counts={counts} onSelect={setCategory} />
       <View className="h-3" />
       {feed.isStale ? (
         <StaleBanner lastUpdatedAt={feed.lastUpdatedAt} onRetry={feed.refresh} />
       ) : null}
       <View className="flex-1">{body}</View>
+      <MoreActionsSheet
+        ref={sheetRef}
+        category={category}
+        unreadCount={unreadCount}
+        onMarkAllRead={markAllAndClose}
+        onDismiss={returnFocusToMoreButton}
+      />
     </Screen>
   );
 }

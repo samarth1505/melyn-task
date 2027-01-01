@@ -151,16 +151,22 @@ describe('NoticesListScreen', () => {
     await waitFor(() => expect(screen.queryByText(/Showing saved notices/)).toBeNull());
   });
 
-  it('disables Mark all as read when the category has no unread, and badges follow reads', async () => {
+  it('marks all read from the More actions sheet, then disables it with an explanation', async () => {
     await renderScreen();
     await screen.findByText('Notice 1');
     expect(await screen.findByLabelText('All, 25 unread')).toBeTruthy();
+    expect(screen.getByLabelText('25 unread notices')).toBeTruthy();
 
-    fireEvent.press(screen.getByText('Mark all as read'));
-    expect(await screen.findByLabelText('All')).toBeTruthy(); // badge gone at 0
-    expect(
-      screen.getByLabelText('Mark all notices as read').props.accessibilityState.disabled,
-    ).toBe(true);
+    fireEvent.press(screen.getByLabelText('More actions'));
+    fireEvent.press(await screen.findByLabelText('Mark all as read'));
+    await waitFor(() => expect(screen.queryByLabelText('25 unread notices')).toBeNull()); // badge gone at 0
+    expect(screen.getByLabelText('All')).toBeTruthy();
+    expect(screen.queryByText('Mark all as read')).toBeNull(); // the sheet closed
     expect(screen.getByLabelText(/^read, General: Notice 1,/)).toBeTruthy();
+
+    fireEvent.press(screen.getByLabelText('More actions'));
+    const action = await screen.findByLabelText('Mark all as read');
+    expect(action.props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByText('Nothing unread')).toBeTruthy();
   });
 });

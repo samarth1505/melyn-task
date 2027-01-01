@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Switch, View } from 'react-native';
 
+import { useSessionStore } from '@/features/auth/state/sessionStore';
 import { useDevSettingsStore, useFailuresEnabled } from '@/shared/config/devSettingsStore';
 import { colors } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/AppText';
@@ -138,6 +139,16 @@ export function StatsScreen() {
             </AppText>
             <AppText variant="meta">Long-press to trigger a test error.</AppText>
           </Pressable>
+        </View>
+
+        {/* Last on the page, apart from everything else so it can't be hit by accident while
+            scrolling. Same as before: `signOut` only; read state and the cache are kept. */}
+        <View className="border-t border-edge pt-6">
+          <Button
+            title="Log out"
+            variant="secondary"
+            onPress={() => useSessionStore.getState().signOut()}
+          />
         </View>
       </ScrollView>
     </Screen>

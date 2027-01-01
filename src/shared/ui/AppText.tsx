@@ -24,7 +24,8 @@ const VARIANT_COLOR: Record<Variant, string> = {
 // Two classes that set the same property don't reliably override each other in NativeWind
 // (it follows stylesheet order, not class order), so defaults are only added when absent.
 const HAS_WEIGHT = /\bfont-(regular|normal|medium|semibold|bold)\b/;
-const HAS_COLOR = /\btext-(text|muted|primary|on-primary|accent|danger|success|bg|surface)\b/;
+const HAS_COLOR =
+  /\btext-(text|muted|primary|on-primary|accent|danger|success|bg|surface|priority-text)\b/;
 
 export interface AppTextProps extends TextProps {
   variant?: Variant;

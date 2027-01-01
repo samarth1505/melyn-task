@@ -7,7 +7,8 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 const CONTAINER_CLASS: Record<Variant, string> = {
   primary: 'bg-primary active:bg-primary-pressed',
-  secondary: 'bg-surface-muted active:bg-surface-muted-pressed',
+  // White with a 1 px edge so it stands off the warm page (surface-muted nearly vanishes on it).
+  secondary: 'border border-edge bg-surface active:bg-surface-muted',
   ghost: 'bg-transparent active:bg-primary-soft',
   danger: 'bg-danger active:bg-danger-pressed',
 };

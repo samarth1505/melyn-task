@@ -1,5 +1,6 @@
 import '@/global.css';
 
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { useIsRestoring } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { Stack } from 'expo-router';
@@ -86,7 +87,9 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
-          <RootNavigator />
+          <BottomSheetModalProvider>
+            <RootNavigator />
+          </BottomSheetModalProvider>
           <Toaster
             {...TOASTER_PROPS}
             animation={reduceMotion ? NO_TOAST_ANIMATION : FADE_TOAST_ANIMATION}
@@ -135,7 +138,7 @@ function RootNavigator() {
           name="notice/[id]"
           options={{ title: '', headerBackVisible: false, headerLeft: () => <BackButton /> }}
         />
-        <Stack.Screen name="stats" options={{ title: 'Stats', presentation: 'modal' }} />
+        <Stack.Screen name="stats" options={{ title: 'Settings', presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" options={{ headerShown: false }} />

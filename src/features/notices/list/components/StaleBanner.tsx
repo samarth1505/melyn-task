@@ -2,8 +2,8 @@ import { View } from 'react-native';
 
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
-
-import { formatUpdatedAt } from '../lib/formatUpdatedAt';
+import { Icon } from '@/shared/ui/Icon';
+import { formatNoticeDate } from '@/shared/utils/formatDate';
 
 export interface StaleBannerProps {
   lastUpdatedAt: number;
@@ -15,12 +15,13 @@ export function StaleBanner({ lastUpdatedAt, onRetry }: StaleBannerProps) {
   return (
     <View
       accessibilityRole="alert"
-      className="mx-4 mb-2 flex-row items-center gap-3 rounded-md border border-accent bg-accent/15 p-3"
+      className="mx-gutter mb-card-gap flex-row items-center gap-3 rounded-card bg-accent-soft py-2 pl-4 pr-2"
     >
+      <Icon name="cloud-offline-outline" size={20} color="accent" />
       <AppText variant="meta" className="flex-1 text-text">
-        {`Showing saved notices. Last updated ${formatUpdatedAt(lastUpdatedAt)}. May be out of date.`}
+        {`Showing saved notices · Updated ${formatNoticeDate(lastUpdatedAt)}. May be out of date.`}
       </AppText>
-      <Button title="Retry" variant="secondary" onPress={onRetry} />
+      <Button title="Retry" variant="ghost" onPress={onRetry} className="px-3" />
     </View>
   );
 }

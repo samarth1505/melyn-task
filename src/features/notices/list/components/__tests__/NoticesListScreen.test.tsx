@@ -21,7 +21,10 @@ jest.mock('@/features/notices/api', () => ({
 }));
 jest.mock('@/shared/ui/toast', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: mockPush }),
+  useIsFocused: () => true,
+}));
 
 // Replace FlashList with a plain list that exposes onEndReached / onRefresh as buttons, so
 // the test drives paging and pull-to-refresh without the real list's layout measurement.
@@ -139,7 +142,7 @@ describe('NoticesListScreen', () => {
     await renderScreen(client);
 
     expect(
-      await screen.findByText(/^Showing saved notices\. Last updated .+\. May be out of date\.$/),
+      await screen.findByText(/^Showing saved notices · Updated .+\. May be out of date\.$/),
     ).toBeTruthy();
     expect(screen.getByText('Notice 1')).toBeTruthy();
 

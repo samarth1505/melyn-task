@@ -1,6 +1,6 @@
 import { FlashList } from '@shopify/flash-list';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useIsFocused, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { CATEGORY_LABELS } from '@/features/notices/model/categories';
@@ -11,13 +11,20 @@ import { Screen } from '@/shared/ui/Screen';
 
 import { CategoryChips } from './components/CategoryChips';
 import { ListFooter } from './components/ListFooter';
+import { ListHeader } from './components/ListHeader';
 import { ListSkeleton } from './components/ListSkeleton';
-import { MarkAllReadButton } from './components/MarkAllReadButton';
 import { NoticeRow } from './components/NoticeRow';
 import { StaleBanner } from './components/StaleBanner';
 import { useMarkAllRead } from './hooks/useMarkAllRead';
 import { useNoticesFeed } from './hooks/useNoticesFeed';
 import { useUnreadCounts } from './hooks/useUnreadCounts';
+
+/** Rows in the first screenful that get the staggered first-load entrance. */
+const ENTRANCE_ROWS = 6;
+/** How long after the first rows appear the entrance stays armed (covers mount + stagger). */
+const ENTRANCE_WINDOW_MS = 1200;
+
+const LIST_CONTENT = { paddingTop: 4, paddingBottom: 16 } as const;
 
 /** Notices list (PRD F1, F4, F8). Every state in HLD §9.1 is handled here. */
 export function NoticesListScreen() {
@@ -26,6 +33,17 @@ export function NoticesListScreen() {
   const feed = useNoticesFeed(category);
   const counts = useUnreadCounts();
   const { unreadCount, markAllRead } = useMarkAllRead(category);
+  const isFocused = useIsFocused();
+
+  // The entrance plays for the first screenful only (never on pagination, refresh or
+  // returning to the list): armed at mount, closed shortly after rows first appear.
+  const [entranceArmed, setEntranceArmed] = useState(true);
+  const hasItems = feed.items.length > 0;
+  useEffect(() => {
+    if (!hasItems) return;
+    const id = setTimeout(() => setEntranceArmed(false), ENTRANCE_WINDOW_MS);
+    return () => clearTimeout(id);
+  }, [hasItems]);
 
   const openNotice = (id: string) => router.push(`/notice/${id}`);
 
@@ -56,11 +74,19 @@ export function NoticesListScreen() {
       <FlashList
         data={feed.items}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <NoticeRow notice={item} onPress={openNotice} />}
+        renderItem={({ item, index }) => (
+          <NoticeRow
+            notice={item}
+            onPress={openNotice}
+            entranceIndex={entranceArmed && index < ENTRANCE_ROWS ? index : undefined}
+            holdReadStyle={!isFocused}
+          />
+        )}
         onEndReached={feed.loadMore}
         onEndReachedThreshold={0.5}
         refreshing={feed.isRefreshing}
         onRefresh={feed.refresh}
+        contentContainerStyle={LIST_CONTENT}
         ListFooterComponent={
           <ListFooter
             isFetchingNextPage={feed.isFetchingNextPage}
@@ -75,13 +101,10 @@ export function NoticesListScreen() {
   }
 
   return (
-    <Screen padded={false}>
-      <View className="gap-1 pt-3">
-        <CategoryChips selected={category} counts={counts} onSelect={setCategory} />
-        <View className="px-4">
-          <MarkAllReadButton category={category} unreadCount={unreadCount} onPress={markAllRead} />
-        </View>
-      </View>
+    <Screen padded={false} edges={['top', 'bottom']}>
+      <ListHeader category={category} unreadCount={unreadCount} onMarkAllRead={markAllRead} />
+      <CategoryChips selected={category} counts={counts} onSelect={setCategory} />
+      <View className="h-3" />
       {feed.isStale ? (
         <StaleBanner lastUpdatedAt={feed.lastUpdatedAt} onRetry={feed.refresh} />
       ) : null}

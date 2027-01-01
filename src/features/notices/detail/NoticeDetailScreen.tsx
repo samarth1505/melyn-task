@@ -20,13 +20,17 @@ import { useNotice } from './hooks/useNotice';
 /** Loading skeleton that mirrors the loaded layout (reserved image box + text lines). */
 function DetailSkeleton() {
   return (
-    <View className="gap-4" accessibilityLabel="Loading notice" accessibilityRole="progressbar">
-      <Skeleton className="h-7 w-3/4" />
-      <Skeleton className="h-4 w-1/3" />
-      <Skeleton className="aspect-[2/1] w-full" />
-      <Skeleton className="h-4 w-full" />
-      <Skeleton className="h-4 w-full" />
-      <Skeleton className="h-4 w-2/3" />
+    <View accessibilityLabel="Loading notice" accessibilityRole="progressbar">
+      <View className="px-gutter pt-2">
+        <Skeleton className="aspect-[2/1] w-full rounded-card" />
+      </View>
+      <View className="gap-3 px-gutter pt-5">
+        <Skeleton className="h-6 w-3/4" />
+        <Skeleton className="h-4 w-1/2" />
+        <Skeleton className="mt-2 h-4 w-full" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-2/3" />
+      </View>
     </View>
   );
 }
@@ -59,7 +63,7 @@ export function NoticeDetailScreen({ id }: { id: string }) {
   // Cache miss, still fetching: skeleton.
   if (isPending) {
     return (
-      <Screen>
+      <Screen padded={false}>
         <DetailSkeleton />
       </Screen>
     );
@@ -93,31 +97,43 @@ export function NoticeDetailScreen({ id }: { id: string }) {
   // Past the guards above, the query has resolved with data (a cached hit that failed a
   // background refetch still renders here, keeping the stale copy visible).
   const hasBody = notice.body.trim().length > 0;
+  const isHigh = notice.priority === 'high';
 
   return (
     <Screen padded={false}>
-      <ScrollView contentContainerClassName="gap-4 px-4 py-3" showsVerticalScrollIndicator={false}>
-        <AppText variant="title">{notice.title}</AppText>
-
-        <View className="flex-row flex-wrap items-center gap-2">
-          {notice.priority === 'high' ? <Tag label="High priority" tone="accent" /> : null}
-          {notice.isExpired ? <Tag label="Expired" tone="muted" /> : null}
-          <Tag label={categoryLabel(notice.category)} tone="neutral" />
-        </View>
-
-        <AppText variant="meta">
-          {notice.department} · {formatDate(notice.publishedAt)}
-        </AppText>
-
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="pb-10">
         {notice.imageUrl ? <NoticeImage url={notice.imageUrl} alt={notice.title} /> : null}
 
-        {hasBody ? (
-          <AppText variant="body">{notice.body}</AppText>
-        ) : (
-          <AppText variant="meta" muted>
-            No further details provided.
+        <View className="gap-3 px-gutter pt-5">
+          <AppText variant="subtitle" accessibilityRole="header">
+            {notice.title}
           </AppText>
-        )}
+
+          <View className="flex-row flex-wrap items-center gap-x-3 gap-y-2">
+            <AppText variant="meta">
+              {notice.department} · {formatDate(notice.publishedAt)}
+            </AppText>
+            {isHigh ? (
+              <Tag
+                label="High priority"
+                tone={notice.category === 'emergency' ? 'danger' : 'accent'}
+                icon="alert-circle"
+              />
+            ) : null}
+            {notice.isExpired ? <Tag label="Expired" tone="muted" /> : null}
+            <Tag label={categoryLabel(notice.category)} tone="neutral" />
+          </View>
+
+          <View className="mt-2 max-w-measure">
+            {hasBody ? (
+              <AppText variant="body">{notice.body}</AppText>
+            ) : (
+              <AppText variant="meta" muted>
+                No further details provided.
+              </AppText>
+            )}
+          </View>
+        </View>
       </ScrollView>
     </Screen>
   );

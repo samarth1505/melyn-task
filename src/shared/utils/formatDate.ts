@@ -104,3 +104,19 @@ export function formatRelativeTime(
   }
   return '';
 }
+
+/**
+ * Compact date for list rows and banners: relative up to 7 days ("just now", "5 min ago",
+ * "2 h ago", "3 d ago"), then absolute ("Dec 18, 2026"). English, hand-rolled so it reads
+ * the same on every runtime (Hermes has no `Intl.RelativeTimeFormat`). Detail keeps the
+ * full absolute `formatDate`.
+ */
+export function formatNoticeDate(
+  iso: string | number | null | undefined,
+  now: number = Date.now(),
+): string {
+  if (iso == null) return '';
+  const then = typeof iso === 'number' ? iso : new Date(iso).getTime();
+  if (Number.isNaN(then)) return '';
+  return formatRelativeEnglish(then, now);
+}

@@ -1,4 +1,4 @@
-import { formatDate, formatRelativeTime } from '../formatDate';
+import { formatDate, formatNoticeDate, formatRelativeTime } from '../formatDate';
 
 describe('formatDate', () => {
   it('formats an ISO date, and returns "" for nullish/invalid input', () => {
@@ -76,5 +76,38 @@ describe('formatRelativeTime', () => {
       const future = NOW + 3 * 86400_000;
       expect(fmt(future, NOW)).toBe(fd(new Date(future).toISOString()));
     });
+  });
+});
+
+describe('formatNoticeDate (list rows and banner)', () => {
+  const NOW = Date.parse('2026-12-31T12:00:00Z');
+  const ago = (ms: number) => new Date(NOW - ms).toISOString();
+  const MIN = 60_000;
+  const HOUR = 60 * MIN;
+  const DAY = 24 * HOUR;
+
+  it('is relative under a minute, in minutes, hours and days', () => {
+    expect(formatNoticeDate(ago(10_000), NOW)).toBe('just now');
+    expect(formatNoticeDate(ago(5 * MIN), NOW)).toBe('5 min ago');
+    expect(formatNoticeDate(ago(2 * HOUR + 10 * MIN), NOW)).toBe('2 h ago');
+    expect(formatNoticeDate(ago(3 * DAY + HOUR), NOW)).toBe('3 d ago');
+    expect(formatNoticeDate(ago(6 * DAY + 23 * HOUR), NOW)).toBe('6 d ago');
+  });
+
+  it('switches to an absolute date at 7 days', () => {
+    expect(formatNoticeDate(ago(7 * DAY), NOW)).toBe(formatDate(ago(7 * DAY)));
+    expect(formatNoticeDate('2026-12-18T09:00:00Z', NOW)).toMatch(/Dec 1[78], 2026/);
+  });
+
+  it('accepts epoch milliseconds and returns "" for nullish/invalid input', () => {
+    expect(formatNoticeDate(NOW - 2 * HOUR, NOW)).toBe('2 h ago');
+    expect(formatNoticeDate(null, NOW)).toBe('');
+    expect(formatNoticeDate('nope', NOW)).toBe('');
+  });
+
+  it('never goes relative for a future date', () => {
+    expect(formatNoticeDate(NOW + 3 * DAY, NOW)).toBe(
+      formatDate(new Date(NOW + 3 * DAY).toISOString()),
+    );
   });
 });

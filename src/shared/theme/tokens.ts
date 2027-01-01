@@ -1,63 +1,136 @@
 /**
- * Design tokens — the single source of truth for colour, spacing and type scale.
+ * Design tokens — the single source of truth for colour, type, spacing, radius, depth and
+ * motion. `DESIGN.md` (repo root) describes the intent; this file is the implementation
+ * (CR-001 §4).
  *
  * Consumed in two places:
  *  - `tailwind.config.ts` maps these into Tailwind's theme (so `className` utilities
  *    like `text-muted` or `bg-danger` resolve to these values).
- *  - Runtime code that can't use `className` (e.g. the splash background, expo-image
- *    placeholder colours, the status bar) imports the raw values from here.
+ *  - Runtime code that can't use `className` (icon colours, shadows, Reanimated timing,
+ *    the status bar) imports the raw values from here.
  *
- * Keep this file free of React Native imports so `tailwind.config.ts` can load it.
+ * This is the only file allowed to contain colour literals (ESLint enforces it). Keep it
+ * free of React Native imports so `tailwind.config.ts` can load it.
  */
 
 /** Colour palette. Priority/read state must never be conveyed by colour alone (a11y). */
 export const colors = {
-  /** App background. */
-  bg: '#ffffff',
-  /** Slightly raised surface (cards, skeletons). */
-  surface: '#f1f5f9',
-  /** Hairline borders and dividers. */
-  border: '#e2e8f0',
-  /** Primary foreground text. */
-  text: '#0f172a',
-  /** Secondary / de-emphasised text (also used for expired + read rows). */
-  muted: '#64748b',
-  /** Primary brand / interactive colour. */
-  primary: '#208aef',
-  /** Foreground on top of `primary`. */
-  onPrimary: '#ffffff',
-  /** Destructive / error colour. */
-  danger: '#dc2626',
-  /** High-priority accent (left border + tag background tint). */
-  accent: '#d97706',
-  /** Success / positive. */
-  success: '#16a34a',
-  /** Unread indicator dot. */
-  unread: '#208aef',
+  /** App background (warm off-white). */
+  bg: '#FAF7F2',
+  /** Cards, inputs, stat rows. */
+  surface: '#FFFFFF',
+  /** Skeletons, chips at rest, secondary buttons, failed-image placeholder. */
+  surfaceMuted: '#F1ECE4',
+  /** Hairlines (used sparingly — depth comes from tone, not borders). */
+  border: '#E7DFD3',
+  /** Primary text (14:1 on bg). */
+  text: '#2B2622',
+  /** Secondary text, read titles, meta (5.6:1 on bg). */
+  muted: '#6B6258',
+  /** Deep river teal: actions, selected chip, unread dot. */
+  primary: '#1E6B66',
+  /** Foreground on top of `primary` / `danger` fills. */
+  onPrimary: '#FFFFFF',
+  /** High priority (non-emergency). */
+  accent: '#9A4A07',
+  /** Emergency and errors. */
+  danger: '#B42318',
+  /** Positive confirmation. */
+  success: '#2F7D4F',
+
+  /** Tints — solid colours so contrast can be checked (accent/danger/primary over surface). */
+  /** 12% accent: High-priority tag background, stale banner. */
+  accentSoft: '#F3E9E1',
+  /** 8% accent: High-priority card background. */
+  accentWash: '#F7F1EB',
+  /** 12% danger: Emergency tag background, error banners. */
+  dangerSoft: '#F6E5E3',
+  /** 8% danger: Emergency card background. */
+  dangerWash: '#F9EDED',
+  /** 12% primary: quiet teal highlights. */
+  primarySoft: '#E4EDED',
+
+  /** Pressed tones (slightly deeper than the resting colour). */
+  primaryPressed: '#17534F',
+  dangerPressed: '#8E1C12',
+  surfaceMutedPressed: '#E6DFD3',
 } as const;
 
-/** Spacing scale (pt). Extends Tailwind's defaults with named steps we reference in code. */
+/** Spacing (pt) on a 4-pt grid. Tailwind's default scale (1 = 4pt) covers the rest. */
 export const spacing = {
   /** Minimum interactive target per WCAG / platform HIG. */
   touch: 44,
+  /** Screen gutters. */
+  gutter: 20,
+  /** Gap between cards. */
+  cardGap: 12,
+  /** Padding inside a card. */
+  cardPad: 16,
+  /** Readable line length for long text (~65 characters of body type). */
+  measure: 520,
 } as const;
 
-/** Type scale (pt) used by `AppText` variants. */
+/** Type scale (pt): size / line height. Body stays ≥ 16; everything respects dynamic type. */
 export const fontSize = {
-  xs: 12,
-  sm: 14,
-  base: 16,
-  lg: 18,
-  xl: 22,
-  '2xl': 28,
+  caption: { size: 12, lineHeight: 16 },
+  meta: { size: 14, lineHeight: 20 },
+  body: { size: 16, lineHeight: 24 },
+  heading: { size: 20, lineHeight: 26 },
+  title: { size: 28, lineHeight: 34 },
+} as const;
+
+/**
+ * Atkinson Hyperlegible ships Regular and Bold only (no semibold), so every "semibold" /
+ * "bold" text uses the Bold face. System font is the fallback until the fonts load.
+ */
+export const fontFamily = {
+  regular: 'AtkinsonHyperlegible_400Regular',
+  bold: 'AtkinsonHyperlegible_700Bold',
 } as const;
 
 /** Corner radii (pt). */
 export const radius = {
   sm: 6,
   md: 10,
-  lg: 16,
+  /** Inputs. */
+  input: 12,
+  /** Cards, detail image bottom corners. */
+  card: 16,
+  /** Chips and tags. */
   full: 9999,
+} as const;
+
+/** A very soft, low-opacity, large-blur shadow (no hairline alongside it). */
+export const shadows = {
+  card: {
+    shadowColor: colors.text,
+    shadowOpacity: 0.06,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 1,
+  },
+} as const;
+
+/** Motion (ms) and easing. Ease-out only — no bounce or elastic (CR §5.5). */
+export const motion = {
+  /** Press feedback. */
+  press: 120,
+  /** Chip highlight / count change. */
+  chip: 180,
+  /** Read transition (dot fades, title eases). */
+  read: 200,
+  /** First-load row entrance. */
+  entrance: 240,
+  /** Delay between staggered rows. */
+  stagger: 40,
+  /** One shimmer sweep. */
+  shimmer: 1400,
+  /** Scale while pressed. */
+  pressScale: 0.98,
+  /** Rise distance (pt) for the entrance. */
+  rise: 8,
+  /** Cubic-bezier ease-out (out-quart). */
+  easeOut: [0.25, 1, 0.5, 1] as const,
 } as const;
 
 export type ColorToken = keyof typeof colors;

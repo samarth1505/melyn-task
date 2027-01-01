@@ -2,13 +2,29 @@ import { Text, type TextProps } from 'react-native';
 
 type Variant = 'title' | 'subtitle' | 'body' | 'meta' | 'caption';
 
+/** Size and weight per variant (the type scale in `tokens.ts`). */
 const VARIANT_CLASS: Record<Variant, string> = {
-  title: 'text-2xl font-bold text-text',
-  subtitle: 'text-lg font-semibold text-text',
-  body: 'text-base text-text',
-  meta: 'text-sm text-muted',
-  caption: 'text-xs text-muted',
+  title: 'text-title font-bold tracking-[-0.2px]',
+  // "subtitle" is the heading type (20/26).
+  subtitle: 'text-heading font-bold',
+  body: 'text-body',
+  meta: 'text-meta',
+  caption: 'text-caption',
 };
+
+/** Default colour per variant; dropped when the caller (or `muted`) sets a colour. */
+const VARIANT_COLOR: Record<Variant, string> = {
+  title: 'text-text',
+  subtitle: 'text-text',
+  body: 'text-text',
+  meta: 'text-muted',
+  caption: 'text-muted',
+};
+
+// Two classes that set the same property don't reliably override each other in NativeWind
+// (it follows stylesheet order, not class order), so defaults are only added when absent.
+const HAS_WEIGHT = /\bfont-(regular|normal|medium|semibold|bold)\b/;
+const HAS_COLOR = /\btext-(text|muted|primary|on-primary|accent|danger|success|bg|surface)\b/;
 
 export interface AppTextProps extends TextProps {
   variant?: Variant;
@@ -18,16 +34,21 @@ export interface AppTextProps extends TextProps {
 }
 
 /**
- * Themed text. Variants map to the type scale in `tokens.ts`. No fixed heights, so
- * dynamic type is respected. Pass `className` to extend.
+ * Themed text. Variants map to the type scale in `tokens.ts` (Atkinson Hyperlegible).
+ * No fixed heights, so dynamic type is respected. Pass `className` to extend or override
+ * the weight and colour.
  */
 export function AppText({ variant = 'body', muted, className, ...rest }: AppTextProps) {
-  return (
-    <Text
-      className={[VARIANT_CLASS[variant], muted ? 'text-muted' : '', className ?? '']
-        .filter(Boolean)
-        .join(' ')}
-      {...rest}
-    />
-  );
+  const custom = [muted ? 'text-muted' : '', className ?? ''].filter(Boolean).join(' ');
+  const all = `${VARIANT_CLASS[variant]} ${custom}`;
+  const classes = [
+    VARIANT_CLASS[variant],
+    // Custom fonts have one family per weight: default to Regular unless a weight is set.
+    HAS_WEIGHT.test(all) ? '' : 'font-regular',
+    HAS_COLOR.test(all) ? '' : VARIANT_COLOR[variant],
+    custom,
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return <Text className={classes} {...rest} />;
 }

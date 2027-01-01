@@ -1,6 +1,7 @@
 import type { Config } from 'tailwindcss';
+import plugin from 'tailwindcss/plugin';
 
-import { colors, fontSize, radius, spacing } from './src/shared/theme/tokens';
+import { colors, fontFamily, fontSize, radius, spacing } from './src/shared/theme/tokens';
 
 // Tailwind loads this config via jiti (CommonJS context); the preset ships no ESM types.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -13,40 +14,68 @@ const nativewindPreset = require('nativewind/preset');
 const config: Config = {
   content: ['./app/**/*.{js,jsx,ts,tsx}', './src/**/*.{js,jsx,ts,tsx}'],
   presets: [nativewindPreset],
+  // Custom fonts have no weight axis on native: each weight is its own family. The
+  // `fontWeight` utilities are replaced by the plugin below, which sets the family.
+  corePlugins: { fontWeight: false },
   theme: {
     extend: {
       colors: {
         bg: colors.bg,
         surface: colors.surface,
+        'surface-muted': colors.surfaceMuted,
         border: colors.border,
         text: colors.text,
         muted: colors.muted,
         primary: colors.primary,
         'on-primary': colors.onPrimary,
-        danger: colors.danger,
         accent: colors.accent,
+        danger: colors.danger,
         success: colors.success,
-        unread: colors.unread,
+        'accent-soft': colors.accentSoft,
+        'accent-wash': colors.accentWash,
+        'danger-soft': colors.dangerSoft,
+        'danger-wash': colors.dangerWash,
+        'primary-soft': colors.primarySoft,
+        'primary-pressed': colors.primaryPressed,
+        'danger-pressed': colors.dangerPressed,
+        'surface-muted-pressed': colors.surfaceMutedPressed,
       },
-      fontSize: {
-        xs: `${fontSize.xs}px`,
-        sm: `${fontSize.sm}px`,
-        base: `${fontSize.base}px`,
-        lg: `${fontSize.lg}px`,
-        xl: `${fontSize.xl}px`,
-        '2xl': `${fontSize['2xl']}px`,
-      },
+      // Semantic type scale (CR §4): text-caption / meta / body / heading / title.
+      fontSize: Object.fromEntries(
+        Object.entries(fontSize).map(([name, v]) => [
+          name,
+          [`${v.size}px`, { lineHeight: `${v.lineHeight}px` }],
+        ]),
+      ),
       spacing: {
         touch: `${spacing.touch}px`,
+        gutter: `${spacing.gutter}px`,
+        'card-gap': `${spacing.cardGap}px`,
+        'card-pad': `${spacing.cardPad}px`,
+      },
+      maxWidth: {
+        measure: `${spacing.measure}px`,
       },
       borderRadius: {
         sm: `${radius.sm}px`,
         md: `${radius.md}px`,
-        lg: `${radius.lg}px`,
+        input: `${radius.input}px`,
+        card: `${radius.card}px`,
       },
     },
   },
-  plugins: [],
+  plugins: [
+    plugin(({ addUtilities }) => {
+      addUtilities({
+        '.font-normal': { fontFamily: fontFamily.regular, fontWeight: 'normal' },
+        '.font-regular': { fontFamily: fontFamily.regular, fontWeight: 'normal' },
+        // Atkinson has no semibold; semibold and bold both use the Bold face.
+        '.font-medium': { fontFamily: fontFamily.bold, fontWeight: 'normal' },
+        '.font-semibold': { fontFamily: fontFamily.bold, fontWeight: 'normal' },
+        '.font-bold': { fontFamily: fontFamily.bold, fontWeight: 'normal' },
+      });
+    }),
+  ],
 };
 
 export default config;

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Switch, View } from 'react-native';
 
 import { useDevSettingsStore, useFailuresEnabled } from '@/shared/config/devSettingsStore';
+import { colors, shadows } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { Screen } from '@/shared/ui/Screen';
@@ -33,7 +34,7 @@ function Metric({ label, value }: { label: string; value: string }) {
     <View
       accessible
       accessibilityLabel={`${label}: ${value}`}
-      className="min-h-touch flex-row items-center justify-between gap-4 border-b border-border py-3"
+      className="min-h-touch flex-row items-center justify-between gap-4 py-3"
     >
       <AppText variant="body" className="flex-1">
         {label}
@@ -41,6 +42,11 @@ function Metric({ label, value }: { label: string; value: string }) {
       <AppText variant="subtitle">{value}</AppText>
     </View>
   );
+}
+
+/** Tonal divider between stat rows (no hairline border next to the card shadow). */
+function Divider() {
+  return <View className="h-px bg-surface-muted" />;
 }
 
 /**
@@ -62,54 +68,79 @@ export function StatsScreen() {
   return (
     <Screen>
       <TestErrorThrower armed={throwTestError} />
-      <ScrollView contentContainerClassName="gap-4 pb-6">
-        <View>
-          <Metric label="Requests" value={String(requestCount)} />
-          <Metric label="Failure rate" value={`${Math.round(failureRate * 100)}%`} />
-          <Metric label="Average latency" value={`${Math.round(avgLatency)} ms`} />
-          <Metric label="Last successful sync" value={lastSync} />
+      <ScrollView contentContainerClassName="gap-8 pb-8" showsVerticalScrollIndicator={false}>
+        <View className="gap-3">
+          <View style={shadows.card} className="rounded-card bg-surface px-card-pad">
+            <Metric label="Requests" value={String(requestCount)} />
+            <Divider />
+            <Metric label="Failure rate" value={`${Math.round(failureRate * 100)}%`} />
+            <Divider />
+            <Metric label="Average latency" value={`${Math.round(avgLatency)} ms`} />
+            <Divider />
+            <Metric label="Last successful sync" value={lastSync} />
+          </View>
+          <Button
+            title="Reset metrics"
+            variant="secondary"
+            onPress={() => useMetricsStore.getState().reset()}
+            accessibilityHint="Clears the request, failure and latency counts"
+          />
         </View>
 
-        <Pressable
-          accessibilityRole="switch"
-          accessibilityLabel="Simulate failures"
-          accessibilityHint="About 1 in 5 list and detail requests will fail"
-          accessibilityState={{ checked: failuresEnabled }}
-          onPress={() => useDevSettingsStore.getState().setFailuresEnabled(!failuresEnabled)}
-          className="min-h-touch flex-row items-center justify-between gap-4 rounded-md border border-border bg-surface p-4"
-        >
-          <View className="flex-1">
-            <AppText variant="subtitle">Simulate failures</AppText>
-            <AppText variant="meta">
-              When on, ~1 in 5 list/detail requests fail, to exercise the error and offline states.
+        <View className="gap-3">
+          <View className="gap-1">
+            <AppText variant="subtitle" accessibilityRole="header">
+              Developer
             </AppText>
+            <AppText variant="meta">Tools for testing the error and offline states.</AppText>
           </View>
-          {/* The Pressable above is the accessible "switch"; hide the decorative native
-              Switch from screen readers on both platforms (importantForAccessibility is
-              Android-only, accessibilityElementsHidden is iOS-only) so it isn't read twice. */}
-          <View
-            pointerEvents="none"
-            importantForAccessibility="no-hide-descendants"
-            accessibilityElementsHidden
+
+          <Pressable
+            accessibilityRole="switch"
+            accessibilityLabel="Simulate failures"
+            accessibilityHint="About 1 in 5 list and detail requests will fail"
+            accessibilityState={{ checked: failuresEnabled }}
+            onPress={() => useDevSettingsStore.getState().setFailuresEnabled(!failuresEnabled)}
+            style={shadows.card}
+            className="min-h-touch flex-row items-center justify-between gap-4 rounded-card bg-surface p-card-pad"
           >
-            <Switch value={failuresEnabled} />
-          </View>
-        </Pressable>
+            <View className="flex-1">
+              <AppText variant="body" className="font-semibold">
+                Simulate failures
+              </AppText>
+              <AppText variant="meta">
+                When on, ~1 in 5 list/detail requests fail, to exercise the error and offline
+                states.
+              </AppText>
+            </View>
+            {/* The Pressable above is the accessible "switch"; hide the decorative native
+                Switch from screen readers on both platforms (importantForAccessibility is
+                Android-only, accessibilityElementsHidden is iOS-only) so it isn't read twice. */}
+            <View
+              pointerEvents="none"
+              importantForAccessibility="no-hide-descendants"
+              accessibilityElementsHidden
+            >
+              <Switch
+                value={failuresEnabled}
+                trackColor={{ false: colors.muted, true: colors.primary }}
+                thumbColor={colors.surface}
+              />
+            </View>
+          </Pressable>
 
-        <Button
-          title="Reset metrics"
-          variant="secondary"
-          onPress={() => useMetricsStore.getState().reset()}
-          accessibilityHint="Clears the request, failure and latency counts"
-        />
-
-        <Pressable
-          onLongPress={() => setThrowTestError(true)}
-          accessibilityLabel={`App version ${APP_VERSION}`}
-          className="min-h-touch items-center justify-center"
-        >
-          <AppText variant="caption">Version {APP_VERSION}</AppText>
-        </Pressable>
+          <Pressable
+            onLongPress={() => setThrowTestError(true)}
+            accessibilityLabel={`App version ${APP_VERSION}`}
+            style={shadows.card}
+            className="min-h-touch justify-center gap-1 rounded-card bg-surface p-card-pad"
+          >
+            <AppText variant="body" className="font-semibold">
+              Version {APP_VERSION}
+            </AppText>
+            <AppText variant="meta">Long-press to trigger a test error.</AppText>
+          </Pressable>
+        </View>
       </ScrollView>
     </Screen>
   );

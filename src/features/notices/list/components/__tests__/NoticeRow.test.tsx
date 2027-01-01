@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 
 import { useReadStore } from '@/features/notices/state/readStore';
 
@@ -40,5 +40,43 @@ describe('NoticeRow', () => {
     expect(screen.getByText('Notice 1').props.numberOfLines).toBe(2);
     expect(screen.getByRole('button').props.accessibilityLabel).toContain('read,');
     expect(screen.getByRole('button').props.accessibilityLabel).not.toContain('unread');
+  });
+});
+
+describe('NoticeRow read transition (CR-001 motion)', () => {
+  const [row] = makeNotices(1);
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    useReadStore.setState({ byUser: {} });
+    signInTestUser();
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+    (globalThis as { __reduceMotion?: boolean }).__reduceMotion = false;
+  });
+
+  it('shows the unread dot, and holds it while the list is covered by the detail screen', async () => {
+    const view = await render(<NoticeRow notice={row!} onPress={jest.fn()} holdReadStyle />);
+    expect(screen.getByTestId('unread-dot')).toBeTruthy();
+
+    // Detail marks it read while the list is behind it: the look is held, the label is not.
+    await act(async () => useReadStore.getState().markRead(TEST_USER, row!.id));
+    expect(screen.getByTestId('unread-dot')).toBeTruthy();
+    expect(screen.getByRole('button').props.accessibilityLabel).not.toContain('unread');
+
+    // Back on the list: the dot stays just long enough to fade out, then is removed.
+    await view.rerender(<NoticeRow notice={row!} onPress={jest.fn()} holdReadStyle={false} />);
+    expect(screen.queryByTestId('unread-dot')).toBeTruthy();
+    await act(async () => jest.advanceTimersByTime(400));
+    expect(screen.queryByTestId('unread-dot')).toBeNull();
+  });
+
+  it('drops the dot immediately under Reduce Motion', async () => {
+    (globalThis as { __reduceMotion?: boolean }).__reduceMotion = true;
+    const view = await render(<NoticeRow notice={row!} onPress={jest.fn()} holdReadStyle />);
+    await act(async () => useReadStore.getState().markRead(TEST_USER, row!.id));
+    await view.rerender(<NoticeRow notice={row!} onPress={jest.fn()} holdReadStyle={false} />);
+    expect(screen.queryByTestId('unread-dot')).toBeNull();
   });
 });

@@ -36,7 +36,7 @@ Requires **Expo Go for SDK 58**. Sign in with any valid 10-digit NANP (US/Canadi
 | ------------------------------------------------------------ | -------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------- |
 | ![Broken image](docs/screenshots/10-detail-broken-image.png) | ![Empty body](docs/screenshots/11-detail-empty-body.png) | ![Stats](docs/screenshots/12-stats.png) | ![Error fallback](docs/screenshots/13-error-fallback.png) |
 
-Captured in Expo Go 58 on the Android Pixel\_10 emulator; `14-ios-login.png` is the same build on the iPhone 17 simulator. The load-more inline error is covered by automated tests (`useNoticesFeed`) but was flaky to screenshot in the emulator, which auto-retries on the next scroll.
+Retaken after the CR-001 restyle in Expo Go 58 on the Android Pixel\_10 emulator; `14-ios-login.png` is the same build on the iPhone 17 simulator. The load-more inline error is covered by automated tests (`useNoticesFeed`) but was flaky to screenshot in the emulator, which auto-retries on the next scroll.
 
 ## Decisions and trade-offs
 
@@ -49,7 +49,22 @@ Captured in Expo Go 58 on the Android Pixel\_10 emulator; `14-ios-login.png` is 
 - **FlashList v2** (not `FlatList`) and **opaque keyset cursor** (not page numbers) — same intent, stable under ties.
 - **Expired notices are shown**, tagged and sorted last, rather than hidden — hiding would drop a third of today's data.
 - **The "MOCK: use code 123456" hint is always visible** so reviewers can sign in without SMS (would be `__DEV__`-only in a real build).
-- **"Last successful sync" shows an absolute date on device.** Expo Go 58's Hermes ships no `Intl.RelativeTimeFormat`, so `formatRelativeTime` falls back to an absolute date via `Intl.DateTimeFormat` (which works). A hand-rolled relative-time fix (no dependency) is a tracked follow-up.
+- **Relative times are hand-rolled English on Hermes.** Expo Go 58's Hermes ships no `Intl.RelativeTimeFormat`, so `formatRelativeTime` and the row/banner helper `formatNoticeDate` use plain English strings ("2 h ago").
+
+## Design (CR-001)
+
+The look is a presentation-only restyle ([`CR-001-visual-polish.md`](CR-001-visual-polish.md)); behaviour, data, API, navigation and state are unchanged. [`DESIGN.md`](DESIGN.md) is the visual source of truth, [`PRODUCT.md`](PRODUCT.md) the audience and tone. Both are implemented through one file, `src/shared/theme/tokens.ts`, which feeds `tailwind.config.ts`.
+
+- **Warm, calm, one loud voice.** Warm paper ground, white cards with one very soft shadow, deep river-teal actions. Only emergency may be saturated; high priority is a quieter amber. One marker set per row (tag plus faint card tint); read/unread is weight plus a dot, never colour alone. No red unread badge.
+- **Atkinson Hyperlegible** (`@expo-google-fonts/atkinson-hyperlegible`), loaded behind the splash gate with the system font as fallback. It ships Regular and Bold only, so "semibold" renders as Bold.
+- **Icons:** `@expo/vector-icons` (Ionicons), decorative and hidden from screen readers.
+- **Motion** (Reanimated 4): press scale 0.98, a first-screenful staggered entrance (never on pagination or refresh), a read transition when you come back from a notice, chip highlight and count changes, and a slow skeleton pulse (also the shimmer over the detail image while it loads). Ease-out only, and every animation is off or instant under the OS Reduce Motion setting.
+- **Row dates** are relative up to 7 days ("2 h ago", "3 d ago"), then absolute; detail keeps the full date.
+- **No hard-coded colours:** an ESLint rule bans hex/`rgb()` literals outside `tokens.ts`.
+- **Accessibility:** every text pair is at least 4.5:1 (checked; see the PR), 44 pt targets, layout holds at the largest text size.
+- **Toast actions on TalkBack:** sonner-native's toast positioner is 0 pt tall (its toasts are absolutely positioned), and Android leaves views outside their parent's bounds out of the accessibility tree, so Undo/Retry could not be focused. The `<Toaster/>` now gives the positioner real height (`positionerStyle`), and action toasts stay up ~10 s while a screen reader is on.
+- **Detail image** is an inset card with all four corners rounded (16, like the list cards); loading, failed and skeleton states share that shape.
+- Impeccable 4.13.22 is installed at project level (`.claude/`, added in its own PR) as a design-review checklist for native (web-only modes are unused).
 
 ## Before shipping
 
@@ -67,6 +82,7 @@ Captured in Expo Go 58 on the Android Pixel\_10 emulator; `14-ios-login.png` is 
 - Push notifications for emergency notices.
 - Localisation; an offline indicator driven by NetInfo as well as request failure.
 - Dark mode.
+- Haptics: light feedback on chip select and Mark all as read (CR-001 §5.5; skipped for now, no `expo-haptics`).
 - Gate the "MOCK: use code 123456" hint behind `__DEV__` and ship an EAS preview build for reviewers.
 
 ## What to test first

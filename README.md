@@ -107,7 +107,7 @@ The dataset contains awkward records on purpose. How the app handles each one (a
 - Card tint follows **state**: unread is a light teal-green with a dot and bold title, read is plain white, emergency stays red whether read or unread, and expired is muted and wins over everything else. Every notice shows a category pill (icon plus label) and every high-priority notice a "High priority" badge, so meaning is never carried by colour alone.
 - All colours come from one token file, and an ESLint rule bans colour literals elsewhere. Motion uses Reanimated and is switched off by the OS "Reduce Motion" setting. Row dates are relative up to 7 days ("2 h ago"), then absolute.
 - **Accessibility:** 44 pt touch targets, labels on icon-only buttons, text pairs checked at 4.5:1 or better, layout checked at very large text sizes, and toast actions made reachable for screen readers on Android (see [`docs/HLD.md`](docs/HLD.md) §12).
-- **Light only.** There is no dark mode. The palette is fixed and light; `app.json` still lets the OS switch native chrome such as the keyboard.
+- **Light only.** There is no dark mode. The palette is fixed and light, and `app.json` pins the app to light, so the UI stays light even when the phone is in dark mode.
 
 **Engineering guardrails.** TypeScript strict mode; ESLint with `--max-warnings=0`; Prettier; Husky hooks (pre-commit: lint, format, related tests, typecheck; pre-push: the full check). The React Compiler is on, so any function that calls a hook must be named `use…` (including Zustand stores, enforced by a lint rule); formatters are built lazily because Hermes lacks some `Intl` constructors and an eager one crashed the app on boot.
 
@@ -141,7 +141,7 @@ The dataset contains awkward records on purpose. How the app handles each one (a
 - **Real backend and auth:** server-issued OTP over SMS with rate limiting, opaque server-issued user ids, token refresh, and server-side read state.
 - **Remove the mock-only affordances:** hide the always-visible code hint, and make sure the failure-injection switch cannot ship enabled.
 - **Privacy and data ownership:** agree with the community how data is collected, stored and owned before adding analytics.
-- **An accessibility audit** on real devices with VoiceOver and TalkBack, and a decision on dark mode.
+- **An accessibility audit** on real devices with VoiceOver and TalkBack, and a decision on whether to support dark mode.
 - **Retry and backoff policy** for real network errors (requests currently do not retry automatically, by design, so that failures are visible).
 
 ## 4. What I would do differently with more time
@@ -156,16 +156,23 @@ The dataset contains awkward records on purpose. How the app handles each one (a
 
 Trade-offs to design for: rows would jump if they moved the moment you went back from a notice (so apply the new order on refresh, not live); and paging "unread first" needs the server to know each user's read state, so read state would have to move from the device to the backend (which also keeps unread counts in sync across devices).
 
+**More product ideas (proposed; each needs a product decision before it is built).**
+
+- **Read state synced across devices:** keep each user's read state on the backend so unread counts match on every phone. It is also what paging "unread first" correctly would need.
+- **Notification preferences per category:** members choose which categories push them (emergency always on), with quiet hours for non-urgent ones.
+- **Auto-archive expired notices:** move notices to an Archive view some days after they expire, so the main list stays short instead of showing expired notices at the bottom.
+- **Community-language localisation:** translations, including community languages where the community supplies them, with layout checks for other scripts.
+
 **Other improvements that fit this project.**
 
 - Make expiry **derived when displayed** rather than stored when fetched, so a notice that expires while the app is open, or while offline, is shown correctly. (See the known limitation in section 2; this changes a behaviour, so it needs a decision first.)
-- Search and a "Clear" action. Both appeared in change requests and were left out: search needs a behaviour definition, and "Clear" needs a product definition.
+- Search and a "Clear" action. Both came up while scoping and were left out: search needs a behaviour definition, and "Clear" needs a product definition.
 - Persist the stats history and add p95 latency and a cache-hit ratio.
 - An offline indicator driven by NetInfo in addition to request failure.
 - Haptics on chip selection and "Mark all as read".
 - Push notifications for emergency notices.
 - Localisation.
-- Dark mode, if the design is extended to it.
+- Dark mode (the app is pinned to light today), if the design is extended to it.
 - Image caching and prefetching for the detail screen.
 
 ## Design document

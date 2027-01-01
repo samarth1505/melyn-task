@@ -1,7 +1,7 @@
 # CR-001: Visual and UX polish
 
 Status: Draft v1 for engineering lead review
-Type: Change request against [`PRD.md`](./PRD.md) (non-functional / presentation only)
+Type: Change request against [`PRD.md`](../../PRD.md) (non-functional / presentation only)
 Scope intent: small; planning, sequencing and task breakdown are the engineering lead's call.
 
 ---

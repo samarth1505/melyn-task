@@ -204,6 +204,6 @@ Each section works as a self-contained brief for its workspace.
 | Task | What | PR(s) | Notes |
 |---|---|---|---|
 | FIX | Post-merge fixes F-1 to F-7 found in lead reviews: relative time on Hermes, phone mask `+1`, login error handling, lazy `Intl`, VoiceOver alerts, chip `tab` role, toast announcements | #4 | Engineering-team task across T1/T2/T3 files |
-| T5 | PM change request [CR-001](../CR-001-visual-polish.md): presentation-only visual and UX polish (tokens, Atkinson Hyperlegible (later replaced by the system font), icons, Reanimated motion + Reduce Motion, restyled list/detail/login/stats). Added scope: inset detail image + loading shimmer. Made the toast Undo reachable with TalkBack (CR-FIX-1) | #6 (Impeccable skills), #5 (restyle) | `DESIGN.md` / `PRODUCT.md` at the repo root |
+| T5 | PM change request [CR-001](./change-requests/CR-001-visual-polish.md): presentation-only visual and UX polish (tokens, Atkinson Hyperlegible (later replaced by the system font), icons, Reanimated motion + Reduce Motion, restyled list/detail/login/stats). Added scope: inset detail image + loading shimmer. Made the toast Undo reachable with TalkBack (CR-FIX-1) | #6 (Impeccable skills), #5 (restyle) | `DESIGN.md` / `PRODUCT.md` at the repo root |
 | Follow-ups | F-8 (toast fades, so accessibility bounds match), F-10 (login placeholder copy), HLD/ROADMAP/README refresh, device run guide | this PR | F-9 was a tool false positive (icons were already hidden) |
 

@@ -1,7 +1,7 @@
 # CR-002: Header actions, unread badge and list clarity
 
 Status: Draft v1 for engineering lead review
-Type: Change request against [`PRD.md`](./PRD.md), building on [`CR-001-visual-polish.md`](./CR-001-visual-polish.md)
+Type: Change request against [`PRD.md`](../../PRD.md), building on [`CR-001-visual-polish.md`](./CR-001-visual-polish.md)
 Scope intent: small; planning, sequencing and task breakdown are the engineering lead's call.
 
 **Relationship to CR-001:** where the two overlap, CR-002 wins. It replaces the CR-001 list header summary line ("N unread") and the quiet "Mark all as read" text action (CR-001 section 5.1), and it refines the card colours in CR-001 section 4. Everything else in CR-001 stays.

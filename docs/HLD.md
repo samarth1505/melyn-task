@@ -409,8 +409,8 @@ isStale = hasData && lastFailureAt > lastSuccessAt
 - **Settings** opens the Stats screen (`/stats`, title "Settings"). Log out is the last element on that page: a separate, full-width button below the Developer section (`signOut` only; read state and cache are kept).
 
 **Row anatomy (CR-003):**
-- The card is coloured by **category**: event green, service teal, emergency red (tint + border), **general a plain white card** with the subtle border. **Expired wins**: the muted expired surface with the neutral border, whatever the category.
-- Top row, left: the **category pill** (Ionicons outline icon + label: calendar, wrench, warning, archive) and, on **every** high-priority notice in any category, a red **"High priority" badge** with an alert icon. Top row, right: the small teal **unread dot** (accessible label "Unread") and/or the compact **Expired** label (clock icon + text). Read notices have no dot.
+- The card tint follows state: **expired wins** (muted surface, neutral border); **emergency** keeps its red tint; every other **unread** notice gets the light teal-green (service) tint; once **read**, event, service and general are the plain white card with the subtle border.
+- Top row, left: the **category pill** (Ionicons outline icon + label: calendar, wrench, warning, archive) and, on **every** high-priority notice in any category, a **"High priority" badge** with an alert icon that wears its category's badge colours (and turns red on expired notices). Top row, right: the small **unread dot** (accessible label "Unread"; red on emergency and high-priority notices, teal otherwise) and/or the compact **Expired** label (clock icon + text). Read notices have no dot.
 - Then the title (2 lines, ellipsis; bold while unread, regular when read), the summary (2 lines, ellipsis) and the **source · date** line (relative up to 7 days, then absolute), which wraps rather than truncating. Chips, pills and labels never truncate.
 - Meaning never rests on colour: category icon + label, dot + weight, Expired label and High priority badge carry it (the card edges are only about 1.2:1 against the page).
 

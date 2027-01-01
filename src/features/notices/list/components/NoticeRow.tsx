@@ -9,6 +9,7 @@ import { motion, shadows } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/AppText';
 import { FirstLoadEntrance } from '@/shared/ui/FirstLoadEntrance';
 import { PressableScale } from '@/shared/ui/PressableScale';
+import { PriorityBadge } from '@/shared/ui/PriorityBadge';
 import { Tag } from '@/shared/ui/Tag';
 import { useEasedProgress } from '@/shared/ui/useEasedProgress';
 import { formatDate, formatNoticeDate } from '@/shared/utils/formatDate';
@@ -41,29 +42,26 @@ export function noticeRowLabel(notice: Notice, isRead: boolean): string {
 }
 
 /**
- * Card tint and border for a row (CR-003). The card is coloured by category (event green,
- * service teal, emergency red; general is a plain white card with the subtle border), and
- * **expired wins**: the muted expired surface with the neutral border. Meaning never rests on
- * the tint: the category icon and label, the unread dot and weight, and the Expired and High
- * priority labels carry it.
+ * Card tint and border for a row. **Expired wins** (muted surface). Emergency keeps its red
+ * tint. Every other **unread** notice gets the light teal-green (service) tint; once read,
+ * event, service and general notices are all the plain white card with the subtle border.
+ * Meaning never rests on the tint: the category pill, the unread dot and weight, the Expired
+ * label and the High priority badge carry it.
  */
-export function cardStateClass(state: { category: Category; isExpired: boolean }): string {
+export function cardStateClass(state: {
+  category: Category;
+  isExpired: boolean;
+  isUnread: boolean;
+}): string {
   if (state.isExpired) return 'bg-expired border-border';
-  switch (state.category) {
-    case 'event':
-      return 'bg-event border-event-edge';
-    case 'service':
-      return 'bg-service border-service-edge';
-    case 'emergency':
-      return 'bg-emergency border-emergency-edge';
-    default:
-      return 'bg-surface border-border';
-  }
+  if (state.category === 'emergency') return 'bg-emergency border-emergency-edge';
+  if (state.isUnread) return 'bg-service border-service-edge';
+  return 'bg-surface border-border';
 }
 
 /**
  * One list row (CR §5.1, CR-003). Subscribes to its own read flag, so marking one notice
- * re-renders one row. Top row: the category pill (icon + label), a red "High priority"
+ * re-renders one row. Top row: the category pill (icon + label), a "High priority"
  * badge on every high-priority notice, and on the right the unread dot and/or the compact
  * Expired label. Then a 2-line title (bold while unread), a 2-line summary, and the
  * source · date line, which wraps instead of truncating.
@@ -97,7 +95,13 @@ export const NoticeRow = memo(function NoticeRow({
 
   const isHigh = notice.priority === 'high';
   const hasPreview = notice.body.trim() !== '';
-  const cardClass = cardStateClass({ category: notice.category, isExpired: notice.isExpired });
+  const cardClass = cardStateClass({
+    category: notice.category,
+    isExpired: notice.isExpired,
+    isUnread: !shownRead,
+  });
+  // The unread dot is red on emergency and high-priority notices, teal otherwise.
+  const dotColor = isHigh || notice.category === 'emergency' ? 'bg-danger' : 'bg-primary';
   // Secondary text is `muted`; on the expired surface it is `expiredText` (no teal there).
   const metaText = notice.isExpired ? 'text-expired-text' : 'text-muted';
 
@@ -123,7 +127,7 @@ export const NoticeRow = memo(function NoticeRow({
           <View className="flex-1 flex-row flex-wrap items-center gap-2">
             <CategoryPill category={notice.category} expired={notice.isExpired} />
             {isHigh ? (
-              <Tag label="High priority" tone="danger" icon="alert-circle-outline" />
+              <PriorityBadge category={notice.category} expired={notice.isExpired} />
             ) : null}
           </View>
           <View className="flex-row items-center gap-2 pt-1">
@@ -132,7 +136,7 @@ export const NoticeRow = memo(function NoticeRow({
                 testID="unread-dot"
                 accessibilityLabel="Unread"
                 style={dotStyle}
-                className="h-2.5 w-2.5 rounded-full bg-primary"
+                className={`h-2.5 w-2.5 rounded-full ${dotColor}`}
               />
             ) : null}
             {notice.isExpired ? <Tag label="Expired" tone="expired" icon="time-outline" /> : null}

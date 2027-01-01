@@ -105,7 +105,7 @@ A well-kept noticeboard: a quiet page, clear lettering, each notice a tidy card 
 
 **Key Characteristics:**
 - One teal (`primary`), one text colour, one page colour on every screen.
-- Cards are coloured by **category** (event green, service teal, emergency red, general plain white), with a category icon + label on every card. Colour is never the only signal.
+- Cards are light: **unread** notices get the light teal-green tint, **read** ones are plain white, **emergency** keeps its red tint, **expired** is muted. A category pill (icon + label) is on every card. Colour is never the only signal.
 - **Expired wins** over the category tint: a muted surface and a compact "Expired" label.
 - One platform typeface (SF Pro / Roboto), weights only.
 - A very light lift (faint shadow), a 1 px border per card, no blur, glass, gradient or glow.
@@ -121,18 +121,28 @@ A calm page, one teal for action, a tint per category, one red for emergencies a
 - **Page** (`bg`, #F7F8F6); **Card** (`surface`, #FFFFFF); **Subtle border** (`border`, #E2E7E3); **Muted fill** (`surface-muted`, #EDF0EC: skeletons, secondary buttons, image placeholders).
 - **Main text** (`text`, #202522): 14.6:1 on the page. **Secondary text** (`muted`, #626A66): 5.2:1 on the page, at least 4.9:1 on every surface.
 
-### Category cards
-| Category | Card | Border | Pill fill (text) | Icon (Ionicons outline) |
-|---|---|---|---|---|
-| Event | `event` #EFF8F2 | `event-edge` #C8E5D0 | `event-pill` #DDF0E3 (`primary-pressed`) | `calendar-outline` |
-| Service | `service` #EDF6F5 | `service-edge` #D2E7E4 | `service-pill` #D9EDEA (`primary-pressed`) | `build-outline` |
-| Emergency | `emergency` #FFF0EE | `emergency-edge` #F3C7C1 | `danger-badge` #FADCD8 (`danger`) | `warning-outline` |
-| General | `surface` #FFFFFF | `border` #E2E7E3 | outline, `muted` text | `archive-outline` |
-| Expired (any category) | `expired` #F2F0EC | `border` | outline, `expired-text` | the category's own icon |
+### Card tint (by state, then category)
+| Situation | Card | Border |
+|---|---|---|
+| Expired (any category) | `expired` #F2F0EC | `border` #E2E7E3 |
+| Emergency (read or unread) | `emergency` #FFF0EE | `emergency-edge` #F3C7C1 |
+| **Unread** event, service or general | light teal-green `service` #EDF6F5 | `service-edge` #D2E7E4 |
+| **Read** event, service or general | plain white `surface` #FFFFFF | `border` #E2E7E3 |
+
+The category is always shown by the pill (icon + label), so the tint never carries it.
+
+### Pills and badges (category icons are Ionicons outline)
+| Category | Pill fill (text) | Icon |
+|---|---|---|
+| Event | `event-pill` #DDF0E3 (`primary-pressed`) | `calendar-outline` |
+| Service | `service-pill` #D9EDEA (`primary-pressed`) | `build-outline` |
+| Emergency | `danger-badge` #FADCD8 (`danger`) | `warning-outline` |
+| General | outline, `muted` text | `archive-outline` |
+| Any category on an expired card | outline, `expired-text` | the category's icon |
 
 ### State
-- **Unread:** a small filled `primary` dot (label "Unread"), a bold title. **Read:** regular weight, no dot. The tint does not change with read state.
-- **High priority:** a red badge ("High priority", alert icon), `danger` #A93E35 on `danger-badge` #FADCD8 with an `emergency-edge` border, on **every** high-priority notice in any category. Emergency's tint comes from its category only.
+- **Unread:** a small filled dot (label "Unread") and a bold title. The dot is **red (`danger`) on emergency and high-priority notices, teal (`primary`) on the rest**. Read: regular weight, no dot.
+- **High priority:** a "High priority" badge (alert icon) on every high-priority notice in any category. It **wears its category's badge colours** (event green, service teal, general neutral, emergency red). **On an expired notice it turns red** like the emergency badge. `danger` on `danger-badge` is 4.8:1.
 - **Expired:** the `expired` surface, a compact label (clock icon + "Expired") in `expired-text` #625E57 on `expired-label` #E5E0D8. Secondary text on it is `expired-text`. **No teal text on the expired surface** (4.4:1).
 
 ### Contrast (text pairs, all at least 4.5:1)
@@ -150,7 +160,7 @@ Card edges are faint on the page (about 1.2:1), so a card's meaning always comes
 ### Named Rules
 **The Never Colour Alone Rule.** Category, unread, expired and priority are always also carried by an icon, a label, a dot or weight.
 
-**The Expired Wins Rule.** An expired notice always gets the muted expired surface, whatever its category; it keeps its category pill and any priority badge.
+**The Expired Wins Rule.** An expired notice always gets the muted expired surface, whatever its category; it keeps its category pill and any priority badge (which turns red).
 
 ## Typography
 The **platform system font** (SF Pro on iOS, Roboto on Android). No font family is set in the app, so there is nothing to load. Weights: 400, 500, 600, 700, and "semibold" is a real 600. Atkinson Hyperlegible (CR-001 §9) was replaced by the system font on the owner's request. Tight tracking only at the largest size. Everything respects dynamic type, so no fixed heights on text containers.
@@ -176,9 +186,10 @@ Cards 14, inputs and buttons 12, the bottom sheet 24 on top, chips, pills and ba
 ## Components
 - **Header.** "Notices" (Title), the unread badge (teal circle, white number: unread in the selected filter, "99+" above 99, hidden at 0), the three-dot "More actions" button and the gear "Settings" button (44 pt, labelled). No search.
 - **Filter chips.** White pill with a 1 px teal border; selected is filled `primary` with white text (dark teal while pressed). Horizontally scrollable with end padding, hidden indicators, labels never clipped. Count is a quiet number.
-- **Notice card.** 14 radius, 16 padding, category tint + border. Top row: the category pill (icon + label) and the High priority badge on the left; on the right the unread dot and/or the compact Expired label. Then the title (Body, bold while unread, 2 lines with an ellipsis), the summary (Meta, 2 lines), and the source · date line (Meta, secondary colour; wraps, never truncates).
-- **Tag / badge.** Small pill: text + optional icon. Tones: neutral, danger (High priority), expired.
-- **Button.** Primary filled teal, secondary on `surface-muted`, ghost teal text, `dangerSoft` very light red with red text (Log out). 44 pt minimum. Pressed: scale to 0.98 and a tone change.
+- **Notice card.** 14 radius, 16 padding, category tint + border. Top row: the category pill (icon + label) and the High priority badge on the left; on the right the unread dot (red on emergency and high priority, teal otherwise) and/or the compact Expired label. Then the title (Body, bold while unread, 2 lines with an ellipsis), the summary (Meta, 2 lines), and the source · date line (Meta, secondary colour; wraps, never truncates).
+- **Tag / badge.** Small pill: text + optional icon. Tones: neutral, event, service, danger, expired.
+- **Pull to refresh.** The spinner is teal (`primary`).
+- **Button.** Primary filled teal, secondary on `surface-muted`, ghost teal text, `dangerSoft` very light red with red text and a slight-red border (Log out). 44 pt minimum. Pressed: scale to 0.98 and a tone change.
 - **Bottom sheet.** White, 24 px top corners, centred title, a hairline, then a full-width primary button; the disabled reason shows only at 0 unread.
 - **Stale banner / errors.** A soft rounded strip on the expired surface (stale) or `danger-soft` (errors), icon + one line + a small Retry.
 - **Skeleton.** Card-shaped on `surface-muted`, gentle slow shimmer that stops once content shows.

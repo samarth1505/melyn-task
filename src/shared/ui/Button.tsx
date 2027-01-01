@@ -13,7 +13,7 @@ const CONTAINER_CLASS: Record<Variant, string> = {
   ghost: 'bg-transparent active:bg-primary-soft',
   danger: 'bg-danger active:bg-danger-pressed',
   // A very light red with red text: a quiet warning (Log out), not an alarm.
-  dangerSoft: 'bg-danger-soft active:bg-danger-soft-pressed',
+  dangerSoft: 'border border-emergency-edge bg-danger-soft active:bg-danger-soft-pressed',
 };
 
 const TEXT_CLASS: Record<Variant, string> = {

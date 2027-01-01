@@ -1,10 +1,11 @@
 import { FlashList } from '@shopify/flash-list';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, findNodeHandle, View } from 'react-native';
+import { AccessibilityInfo, findNodeHandle, RefreshControl, View } from 'react-native';
 
 import { CATEGORY_LABELS } from '@/features/notices/model/categories';
 import type { CategoryFilter } from '@/features/notices/model/types';
+import { colors } from '@/shared/theme/tokens';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Screen } from '@/shared/ui/Screen';
@@ -97,8 +98,15 @@ export function NoticesListScreen() {
         )}
         onEndReached={feed.loadMore}
         onEndReachedThreshold={0.5}
-        refreshing={feed.isRefreshing}
-        onRefresh={feed.refresh}
+        refreshControl={
+          // Teal pull-to-refresh spinner (iOS `tintColor`, Android `colors`).
+          <RefreshControl
+            refreshing={feed.isRefreshing}
+            onRefresh={feed.refresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
+        }
         contentContainerStyle={LIST_CONTENT}
         ListFooterComponent={
           <ListFooter

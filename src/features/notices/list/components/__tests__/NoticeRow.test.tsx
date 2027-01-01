@@ -81,25 +81,38 @@ describe('NoticeRow read transition (CR-001 motion)', () => {
   });
 });
 
-describe('cardStateClass (CR-003)', () => {
-  it('colours the card by category, with general as a plain white card', () => {
-    expect(cardStateClass({ category: 'event', isExpired: false })).toBe(
-      'bg-event border-event-edge',
-    );
-    expect(cardStateClass({ category: 'service', isExpired: false })).toBe(
-      'bg-service border-service-edge',
-    );
-    expect(cardStateClass({ category: 'emergency', isExpired: false })).toBe(
-      'bg-emergency border-emergency-edge',
-    );
-    expect(cardStateClass({ category: 'general', isExpired: false })).toBe(
-      'bg-surface border-border',
-    );
+describe('cardStateClass', () => {
+  it('gives every unread non-emergency notice the light teal-green (service) tint', () => {
+    for (const category of ['event', 'service', 'general'] as const) {
+      expect(cardStateClass({ category, isExpired: false, isUnread: true })).toBe(
+        'bg-service border-service-edge',
+      );
+    }
   });
 
-  it('lets expired win over every category tint', () => {
+  it('makes event, service and general plain white once read', () => {
+    for (const category of ['event', 'service', 'general'] as const) {
+      expect(cardStateClass({ category, isExpired: false, isUnread: false })).toBe(
+        'bg-surface border-border',
+      );
+    }
+  });
+
+  it('keeps the emergency tint, read or unread', () => {
+    for (const isUnread of [true, false]) {
+      expect(cardStateClass({ category: 'emergency', isExpired: false, isUnread })).toBe(
+        'bg-emergency border-emergency-edge',
+      );
+    }
+  });
+
+  it('lets expired win over every category and read state', () => {
     for (const category of ['event', 'service', 'emergency', 'general'] as const) {
-      expect(cardStateClass({ category, isExpired: true })).toBe('bg-expired border-border');
+      for (const isUnread of [true, false]) {
+        expect(cardStateClass({ category, isExpired: true, isUnread })).toBe(
+          'bg-expired border-border',
+        );
+      }
     }
   });
 });
@@ -159,5 +172,23 @@ describe('NoticeRow (CR-003)', () => {
       <NoticeRow notice={{ ...base!, body: 'Some summary text' }} onPress={jest.fn()} />,
     );
     expect(screen.getByText('Some summary text').props.numberOfLines).toBe(2);
+  });
+});
+
+describe('NoticeRow dot and priority badge', () => {
+  beforeEach(() => {
+    useReadStore.setState({ byUser: {} });
+    signInTestUser();
+  });
+  const [base] = makeNotices(1);
+
+  it.each([
+    ['event', 'high', 'bg-danger'],
+    ['general', 'high', 'bg-danger'],
+    ['emergency', 'normal', 'bg-danger'],
+    ['service', 'normal', 'bg-primary'],
+  ] as const)('dot colour for %s / %s priority is %s', async (category, priority, expected) => {
+    await render(<NoticeRow notice={{ ...base!, category, priority }} onPress={jest.fn()} />);
+    expect(JSON.stringify(screen.getByTestId('unread-dot').props)).toContain(expected);
   });
 });

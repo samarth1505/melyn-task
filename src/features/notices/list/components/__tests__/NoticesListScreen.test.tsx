@@ -33,12 +33,21 @@ jest.mock('@shopify/flash-list', () => {
   const React = require('react');
   const { View, Pressable, Text } = require('react-native');
   /* eslint-enable @typescript-eslint/no-require-imports */
-  const FlashList = ({ data, renderItem, ListFooterComponent, onEndReached, onRefresh }: any) => (
+  const FlashList = ({
+    data,
+    renderItem,
+    ListFooterComponent,
+    onEndReached,
+    refreshControl,
+  }: any) => (
     <View>
       <Pressable accessibilityLabel="trigger-end-reached" onPress={() => onEndReached?.()}>
         <Text>end</Text>
       </Pressable>
-      <Pressable accessibilityLabel="trigger-refresh" onPress={() => onRefresh?.()}>
+      <Pressable
+        accessibilityLabel="trigger-refresh"
+        onPress={() => refreshControl?.props.onRefresh?.()}
+      >
         <Text>refresh</Text>
       </Pressable>
       {data.map((item: { id: string }, index: number) => (

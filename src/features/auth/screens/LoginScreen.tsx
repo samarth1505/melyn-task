@@ -65,7 +65,7 @@ export function LoginScreen() {
                 Community Notices
               </AppText>
             </View>
-            <AppText variant="meta" className="mt-2">
+            <AppText variant="meta" className="mt-2 text-text">
               {flow.step === 'phone'
                 ? 'Sign in with your phone number to see notices from your community.'
                 : `Enter the 6-digit code we sent to ${flow.phoneMask || 'your phone'}.`}
@@ -140,7 +140,7 @@ export function LoginScreen() {
             </View>
           )}
 
-          <View className="flex-row items-center gap-2 rounded-input border border-primary bg-surface px-4 py-3">
+          <View className="flex-row items-center gap-2 rounded-input border border-primary bg-service px-4 py-3">
             <Icon name="information-circle-outline" size={18} color="muted" />
             <AppText variant="meta" className="flex-1">
               MOCK: use code 123456

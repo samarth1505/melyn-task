@@ -55,7 +55,10 @@ export function useLoginFlow() {
   }, [resendAvailableAt, nowMs]);
 
   const setPhone = useCallback((input: string) => {
-    setPhoneRaw(input);
+    // Store what the field shows (masked, at most 10 digits). Keeping the raw text meant a digit
+    // typed past the tenth was hidden by the mask but still counted, so "Send code" rejected a
+    // number that looked valid.
+    setPhoneRaw(formatPhoneMask(input));
     setPhoneError(null);
   }, []);
 

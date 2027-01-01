@@ -20,28 +20,28 @@ colors:
   primary-soft: "#E4EDED"
 typography:
   title:
-    fontFamily: "Atkinson Hyperlegible, system-ui"
+    fontFamily: "System (SF Pro on iOS, Roboto on Android)"
     fontSize: "28px"
     fontWeight: 700
     lineHeight: "34px"
     letterSpacing: "-0.2px"
   heading:
-    fontFamily: "Atkinson Hyperlegible, system-ui"
+    fontFamily: "System (SF Pro on iOS, Roboto on Android)"
     fontSize: "20px"
     fontWeight: 700
     lineHeight: "26px"
   body:
-    fontFamily: "Atkinson Hyperlegible, system-ui"
+    fontFamily: "System (SF Pro on iOS, Roboto on Android)"
     fontSize: "16px"
     fontWeight: 400
     lineHeight: "24px"
   meta:
-    fontFamily: "Atkinson Hyperlegible, system-ui"
+    fontFamily: "System (SF Pro on iOS, Roboto on Android)"
     fontSize: "14px"
     fontWeight: 400
     lineHeight: "20px"
   caption:
-    fontFamily: "Atkinson Hyperlegible, system-ui"
+    fontFamily: "System (SF Pro on iOS, Roboto on Android)"
     fontSize: "12px"
     fontWeight: 400
     lineHeight: "16px"
@@ -105,7 +105,7 @@ Emergency is the one exception to the calm. It alone may be saturated, so it sta
 
 **Key Characteristics:**
 - Warm off-white ground, white cards, deep river-teal actions.
-- One typeface, Atkinson Hyperlegible, chosen for low-vision legibility.
+- One typeface: the platform system font (SF Pro on iOS, Roboto on Android), so the app feels native and follows the OS text-size settings.
 - Depth through tone plus one very soft shadow. No hairline-plus-shadow combos.
 - One marker set per row (tag plus tint). Never three signals at once.
 - Motion is short, ease-out and optional.
@@ -137,7 +137,7 @@ Tints (`accent-soft` 12%, `accent-wash` 8%, `danger-soft` 12%, `danger-wash` 8%,
 **The Never Colour Alone Rule.** Priority, read, expired and emergency are always also carried by text, an icon, shape or weight.
 
 ## Typography
-**Atkinson Hyperlegible** (400 and 700 only), with the system font as fallback until it loads. It has no semibold, so "semibold" renders as Bold. Tight tracking only at the largest size. Everything respects dynamic type, so no fixed heights on text containers.
+The **platform system font** (SF Pro on iOS, Roboto on Android). No font family is set in the app, so there is nothing to load. Weights: 400, 500, 600, 700, and "semibold" is a real 600. Atkinson Hyperlegible (CR-001 §9) was replaced by the system font on the owner's request. Tight tracking only at the largest size. Everything respects dynamic type, so no fixed heights on text containers.
 
 ### Hierarchy
 - **Title** (Bold, 28/34, -0.2 tracking): screen titles such as "Notices".

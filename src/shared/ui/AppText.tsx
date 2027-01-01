@@ -34,7 +34,7 @@ export interface AppTextProps extends TextProps {
 }
 
 /**
- * Themed text. Variants map to the type scale in `tokens.ts` (Atkinson Hyperlegible).
+ * Themed text. Variants map to the type scale in `tokens.ts` (system font: SF Pro / Roboto).
  * No fixed heights, so dynamic type is respected. Pass `className` to extend or override
  * the weight and colour.
  */
@@ -43,7 +43,7 @@ export function AppText({ variant = 'body', muted, className, ...rest }: AppText
   const all = `${VARIANT_CLASS[variant]} ${custom}`;
   const classes = [
     VARIANT_CLASS[variant],
-    // Custom fonts have one family per weight: default to Regular unless a weight is set.
+    // Default to the regular weight unless the variant or caller sets one.
     HAS_WEIGHT.test(all) ? '' : 'font-regular',
     HAS_COLOR.test(all) ? '' : VARIANT_COLOR[variant],
     custom,

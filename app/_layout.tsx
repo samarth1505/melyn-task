@@ -1,10 +1,5 @@
 import '@/global.css';
 
-import {
-  AtkinsonHyperlegible_400Regular,
-  AtkinsonHyperlegible_700Bold,
-  useFonts,
-} from '@expo-google-fonts/atkinson-hyperlegible';
 import { useIsRestoring } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { Stack } from 'expo-router';
@@ -25,11 +20,11 @@ import { persistOptions } from '@/shared/query/persister';
 import { queryClient } from '@/shared/query/queryClient';
 import { BackButton } from '@/shared/ui/BackButton';
 import { ErrorFallback } from '@/shared/ui/ErrorFallback';
-import { colors, fontFamily, motion, radius } from '@/shared/theme/tokens';
+import { colors, fontWeight, motion, radius } from '@/shared/theme/tokens';
 
 /**
  * Toast styling from the tokens (CR §5.4): a charcoal card with light text, a light action
- * button and Atkinson type. `theme="light"` stops sonner following the OS dark theme.
+ * button and the system font (SF Pro / Roboto). `theme="light"` stops sonner following the OS dark theme.
  */
 /** Toast enter/exit animations are switched off under OS Reduce Motion. */
 const NO_TOAST_ANIMATION = { enter: 'none', exit: 'none' } as const;
@@ -58,8 +53,8 @@ const TOASTER_PROPS = {
   positionerStyle: { height: TOAST_AREA_HEIGHT },
   toastOptions: {
     style: { backgroundColor: colors.text, borderRadius: radius.card, borderWidth: 0 },
-    titleStyle: { color: colors.onPrimary, fontFamily: fontFamily.bold, fontSize: 16 },
-    descriptionStyle: { color: colors.surfaceMuted, fontFamily: fontFamily.regular },
+    titleStyle: { color: colors.onPrimary, fontWeight: fontWeight.semibold, fontSize: 16 },
+    descriptionStyle: { color: colors.surfaceMuted, fontWeight: fontWeight.regular },
     actionButtonStyle: {
       backgroundColor: colors.surface,
       borderRadius: radius.input,
@@ -68,7 +63,7 @@ const TOASTER_PROPS = {
       justifyContent: 'center',
       paddingHorizontal: 16,
     },
-    actionButtonTextStyle: { color: colors.text, fontFamily: fontFamily.bold, fontSize: 14 },
+    actionButtonTextStyle: { color: colors.text, fontWeight: fontWeight.semibold, fontSize: 14 },
   },
 } as const;
 
@@ -113,16 +108,8 @@ function RootNavigator() {
   const readHydrated = useReadStore((s) => s.hydrated);
   const devHydrated = useDevSettingsStore((s) => s.hydrated);
   const signedIn = useSessionStore((s) => s.session !== null);
-  // Atkinson Hyperlegible is held behind the same splash gate. A load error must not
-  // block the app: `useFonts` reports it via the second value and we fall back to the
-  // system font.
-  const [fontsLoaded, fontError] = useFonts({
-    [fontFamily.regular]: AtkinsonHyperlegible_400Regular,
-    [fontFamily.bold]: AtkinsonHyperlegible_700Bold,
-  });
 
-  const ready =
-    !isRestoring && sessionHydrated && readHydrated && devHydrated && (fontsLoaded || !!fontError);
+  const ready = !isRestoring && sessionHydrated && readHydrated && devHydrated;
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
@@ -137,7 +124,7 @@ function RootNavigator() {
         headerStyle: { backgroundColor: colors.bg },
         headerShadowVisible: false,
         headerTintColor: colors.text,
-        headerTitleStyle: { fontFamily: fontFamily.bold, color: colors.text },
+        headerTitleStyle: { fontWeight: fontWeight.semibold, color: colors.text },
         contentStyle: { backgroundColor: colors.bg },
       }}
     >

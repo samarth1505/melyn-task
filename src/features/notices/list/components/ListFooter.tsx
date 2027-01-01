@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
+import { Icon } from '@/shared/ui/Icon';
 import { Spinner } from '@/shared/ui/Spinner';
 
 export interface ListFooterProps {
@@ -23,15 +24,21 @@ export function ListFooter({
   if (isFetchingNextPage) return <Spinner size="small" label="Loading more notices" />;
   if (isLoadMoreError) {
     return (
-      <View className="items-center gap-2 p-4" accessibilityRole="alert">
-        <AppText variant="meta">Couldn&apos;t load more</AppText>
-        <Button title="Retry" variant="secondary" onPress={onRetry} />
+      <View
+        className="mx-gutter mb-card-gap flex-row items-center gap-3 rounded-card bg-danger-soft py-2 pl-4 pr-2"
+        accessibilityRole="alert"
+      >
+        <Icon name="alert-circle-outline" size={20} color="danger" />
+        <AppText variant="meta" className="flex-1 text-text">
+          Couldn&apos;t load more
+        </AppText>
+        <Button title="Retry" variant="ghost" onPress={onRetry} className="px-3" />
       </View>
     );
   }
   if (!hasNextPage) {
     return (
-      <View className="items-center p-4">
+      <View className="items-center px-gutter py-6">
         <AppText variant="meta">{`You're all caught up · ${total} notices`}</AppText>
       </View>
     );

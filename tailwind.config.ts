@@ -53,6 +53,9 @@ const config: Config = {
         'card-gap': `${spacing.cardGap}px`,
         'card-pad': `${spacing.cardPad}px`,
       },
+      maxWidth: {
+        measure: `${spacing.measure}px`,
+      },
       borderRadius: {
         sm: `${radius.sm}px`,
         md: `${radius.md}px`,

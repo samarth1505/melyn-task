@@ -8,7 +8,7 @@ export interface MarkAllReadButtonProps {
   onPress: () => void;
 }
 
-/** List-header action; disabled when the current category has nothing unread. */
+/** Quiet text action beside the summary; disabled when the category has nothing unread. */
 export function MarkAllReadButton({ category, unreadCount, onPress }: MarkAllReadButtonProps) {
   const scope = category === 'all' ? 'all' : CATEGORY_LABELS[category];
   return (
@@ -18,7 +18,7 @@ export function MarkAllReadButton({ category, unreadCount, onPress }: MarkAllRea
       variant="ghost"
       disabled={unreadCount === 0}
       onPress={onPress}
-      className="self-end"
+      className="-mr-2 px-2"
     />
   );
 }

@@ -22,6 +22,7 @@ import { useDevSettingsStore } from '@/shared/config/devSettingsStore';
 import { initApiLogging } from '@/shared/logger/logger';
 import { persistOptions } from '@/shared/query/persister';
 import { queryClient } from '@/shared/query/queryClient';
+import { BackButton } from '@/shared/ui/BackButton';
 import { ErrorFallback } from '@/shared/ui/ErrorFallback';
 import { colors, fontFamily, radius } from '@/shared/theme/tokens';
 
@@ -29,8 +30,17 @@ import { colors, fontFamily, radius } from '@/shared/theme/tokens';
  * Toast styling from the tokens (CR §5.4): a charcoal card with light text, a light action
  * button and Atkinson type. `theme="light"` stops sonner following the OS dark theme.
  */
+/** Tall enough for a toast with a description and an action button, plus stacking. */
+const TOAST_AREA_HEIGHT = 240;
+
 const TOASTER_PROPS = {
   theme: 'light',
+  // CR-FIX-1: the library's positioner has no in-flow children (toasts are absolutely
+  // positioned), so it is 0 pt tall. Android leaves views outside their parent's bounds out
+  // of the accessibility tree, which hid the toast and its Undo/Retry from TalkBack. Giving
+  // the positioner real height (touches still pass through: `pointerEvents: 'box-none'`)
+  // puts the toast back in the tree.
+  positionerStyle: { height: TOAST_AREA_HEIGHT },
   toastOptions: {
     style: { backgroundColor: colors.text, borderRadius: radius.card, borderWidth: 0 },
     titleStyle: { color: colors.onPrimary, fontFamily: fontFamily.bold, fontSize: 16 },
@@ -115,7 +125,10 @@ function RootNavigator() {
       <Stack.Protected guard={signedIn}>
         {/* The list draws its own fixed in-screen header (large title + actions). */}
         <Stack.Screen name="index" options={{ title: 'Notices', headerShown: false }} />
-        <Stack.Screen name="notice/[id]" options={{ title: '' }} />
+        <Stack.Screen
+          name="notice/[id]"
+          options={{ title: '', headerBackVisible: false, headerLeft: () => <BackButton /> }}
+        />
         <Stack.Screen name="stats" options={{ title: 'Stats', presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>

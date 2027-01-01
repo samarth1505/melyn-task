@@ -139,7 +139,7 @@ describe('NoticesListScreen', () => {
     await renderScreen(client);
 
     expect(
-      await screen.findByText(/^Showing saved notices\. Last updated .+\. May be out of date\.$/),
+      await screen.findByText(/^Showing saved notices · Updated .+\. May be out of date\.$/),
     ).toBeTruthy();
     expect(screen.getByText('Notice 1')).toBeTruthy();
 

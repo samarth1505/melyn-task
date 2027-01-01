@@ -1,4 +1,4 @@
-import { Pressable, type PressableProps } from 'react-native';
+import { Pressable, type PressableProps, type ViewStyle } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -15,6 +15,8 @@ const EASE_OUT = Easing.bezier(...motion.easeOut);
 
 export interface PressableScaleProps extends Omit<PressableProps, 'style'> {
   className?: string;
+  /** Static styles only (e.g. a shadow); the scale is layered on top. */
+  style?: ViewStyle;
 }
 
 /**
@@ -22,7 +24,7 @@ export interface PressableScaleProps extends Omit<PressableProps, 'style'> {
  * ease-out. The scale is skipped entirely under OS Reduce Motion; callers still get a
  * tone change through `active:` classes.
  */
-export function PressableScale({ onPressIn, onPressOut, ...rest }: PressableScaleProps) {
+export function PressableScale({ onPressIn, onPressOut, style, ...rest }: PressableScaleProps) {
   const reduceMotion = useReducedMotion();
   const scale = useSharedValue(1);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -43,7 +45,7 @@ export function PressableScale({ onPressIn, onPressOut, ...rest }: PressableScal
         animateTo(1);
         onPressOut?.(e);
       }}
-      style={animatedStyle}
+      style={[style, animatedStyle]}
       {...rest}
     />
   );

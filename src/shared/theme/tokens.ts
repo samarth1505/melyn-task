@@ -66,6 +66,8 @@ export const spacing = {
   cardGap: 12,
   /** Padding inside a card. */
   cardPad: 16,
+  /** Readable line length for long text (~65 characters of body type). */
+  measure: 520,
 } as const;
 
 /** Type scale (pt): size / line height. Body stays ≥ 16; everything respects dynamic type. */

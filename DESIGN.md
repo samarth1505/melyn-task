@@ -171,7 +171,7 @@ Cards 16, inputs and buttons 12, chips and tags fully round. The detail image is
 - **Detail image.** Inset 2:1 card, all four corners at 16. While the image loads the box shimmers (the same skeleton pulse: slow, opacity only, no gradient sweep); the shimmer is removed when the image loads or fails and stays still under Reduce Motion. Failure: `surface-muted`, an image icon and "Image unavailable", same shape.
 
 ## Motion
-Press scale to about 0.98 over 120 ms. First-screenful entrance (fade plus 8 pt rise, staggered), never on pagination or refresh. Read transition about 200 ms. Chip highlight and count 150–200 ms. Loading shimmer on skeletons and on the detail image (slow opacity pulse, stops when content shows). Ease-out only, no bounce. All of it is off under OS Reduce Motion.
+Press scale to about 0.98 over 120 ms. First-screenful entrance (fade plus 8 pt rise, staggered), never on pagination or refresh. Read transition about 200 ms. Chip highlight and count 150–200 ms. Loading shimmer on skeletons and on the detail image (slow opacity pulse, stops when content shows). Toasts fade in and out (opacity only, no slide), so screen readers' focus outline stays on the drawn Undo/Retry button. Ease-out only, no bounce. All of it is off under OS Reduce Motion.
 
 ## Do's and Don'ts
 ### Do:

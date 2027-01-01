@@ -12,7 +12,7 @@ import type { ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { useReducedMotion } from 'react-native-reanimated';
+import { Easing, FadeIn, FadeOut, useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Toaster } from 'sonner-native';
 
@@ -25,7 +25,7 @@ import { persistOptions } from '@/shared/query/persister';
 import { queryClient } from '@/shared/query/queryClient';
 import { BackButton } from '@/shared/ui/BackButton';
 import { ErrorFallback } from '@/shared/ui/ErrorFallback';
-import { colors, fontFamily, radius } from '@/shared/theme/tokens';
+import { colors, fontFamily, motion, radius } from '@/shared/theme/tokens';
 
 /**
  * Toast styling from the tokens (CR §5.4): a charcoal card with light text, a light action
@@ -33,6 +33,17 @@ import { colors, fontFamily, radius } from '@/shared/theme/tokens';
  */
 /** Toast enter/exit animations are switched off under OS Reduce Motion. */
 const NO_TOAST_ANIMATION = { enter: 'none', exit: 'none' } as const;
+
+/**
+ * Toasts fade in and out (opacity only) instead of sonner's default slide. A translate
+ * animation moves the toast visually without Android updating its accessibility bounds,
+ * so TalkBack's focus outline and explore-by-touch landed ~100 pt away from the drawn
+ * Undo/Retry button (F-8). Fading keeps the layout still, so the bounds match.
+ */
+const FADE_TOAST_ANIMATION = {
+  enter: FadeIn.duration(motion.entrance).easing(Easing.bezier(...motion.easeOut)),
+  exit: FadeOut.duration(motion.read),
+};
 
 /** Tall enough for a toast with a description and an action button, plus stacking. */
 const TOAST_AREA_HEIGHT = 240;
@@ -81,7 +92,10 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
           <RootNavigator />
-          <Toaster {...TOASTER_PROPS} animation={reduceMotion ? NO_TOAST_ANIMATION : undefined} />
+          <Toaster
+            {...TOASTER_PROPS}
+            animation={reduceMotion ? NO_TOAST_ANIMATION : FADE_TOAST_ANIMATION}
+          />
         </PersistQueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

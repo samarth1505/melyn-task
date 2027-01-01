@@ -4,23 +4,61 @@ A React Native + TypeScript (Expo SDK 58) app for community notices, built for F
 
 ## How to run
 
+### Prerequisites
+
+- **Node.js** `^22.13`, `^24.3` or `>=26` (Expo SDK 58's requirement), plus npm.
+- **Expo Go for SDK 58** on the device, simulator or emulator. The store version of Expo Go only runs the _latest_ Expo SDK; if it has moved past 58, see [If the store Expo Go is newer than SDK 58](#if-the-store-expo-go-is-newer-than-sdk-58).
+- Optional: **Android Studio** (emulator, `adb`) and/or **Xcode** on a Mac (iOS simulator, dev builds).
+
 ```bash
 npm install        # also installs the Husky git hooks
-npx expo start     # then press `i` (iOS simulator) or `a` (Android emulator)
+npx expo start     # starts Metro and prints a QR code
 ```
 
-Requires **Expo Go for SDK 58**. Sign in with any valid 10-digit NANP (US/Canadian) number and the code **`123456`** (it's shown on the login screen; reviewers have no SMS).
+**Sign in:** any valid 10-digit US/Canadian number (the `+1` is fixed), then the code **`123456`**, which is also shown on the login screen. Different numbers are different users with separate read state.
 
-**If the store Expo Go has moved past SDK 58** (SDK 59 is expected early Jan 2027, and store Expo Go only runs the latest SDK):
+### Android
 
-- Install the SDK 58 Expo Go from <https://expo.dev/go> on the simulator/emulator. After an Android cold boot, reinstall with `adb install -r <Expo-Go-58 apk>`.
-- Or use a dev build (no Expo Go needed): `npm run ios:native` / `npm run android:native`. Native folders are generated locally and gitignored.
+**Emulator (Android Studio)**
 
-**Android emulator networking:** if the emulator can't reach Metro over `10.0.2.2`, run `adb reverse tcp:<port> tcp:<port>` and open `exp://127.0.0.1:<port>`. iOS simulators reach Metro on `127.0.0.1` directly. Running several Expo workspaces at once? Give each its own port (`expo start --port <n>`) to avoid contention on 8081.
+1. Start an emulator in Android Studio (Device Manager).
+2. Run `npx expo start` and press **`a`**. Expo CLI installs the matching Expo Go if needed and opens the app.
+3. If the emulator can't reach Metro, run `adb reverse tcp:8081 tcp:8081` and open `exp://127.0.0.1:8081` in Expo Go.
 
-**Failure injection:** ~1 in 5 `listNotices` / `getNotice` requests fail (`listNoticeRefs`, which feeds unread badges and mark-all-read, never fails). Toggle at runtime in **Stats → Simulate failures**, or set the start-up default via `EXPO_PUBLIC_MOCK_FAILURES_ENABLED=true|false` (see `.env.example`, default `true`).
+**Physical Android phone**
 
-**Checks:** `npm run check` = typecheck + lint + tests (120 tests).
+1. Install **Expo Go** from the Play Store. Check it supports SDK 58 (Expo Go → Settings shows the supported SDK). If it doesn't, install the SDK 58 APK from <https://expo.dev/go>.
+2. **Same Wi-Fi as your computer:** run `npx expo start` and scan the QR code with Expo Go's **Scan QR code**.
+3. **Different network, or a firewall blocks it:** run `npx expo start --tunnel` and scan again. The first run may offer to install `@expo/ngrok`.
+4. **Over USB instead:** enable _Developer options → USB debugging_, connect the phone, confirm it shows in `adb devices`, run `adb reverse tcp:8081 tcp:8081`, then `npx expo start` and press **`a`**.
+
+### iOS
+
+**Simulator (Mac with Xcode)**
+
+1. Run `npx expo start` and press **`i`**. Expo CLI boots a simulator, installs the matching Expo Go and opens the app.
+
+**Physical iPhone**
+
+1. Install **Expo Go** from the App Store (it must support SDK 58).
+2. Put the iPhone on the **same Wi-Fi** as your computer, run `npx expo start`, and scan the QR code with the **Camera** app. It opens in Expo Go. Use `npx expo start --tunnel` if the network blocks local connections.
+3. Older Expo Go versions can't be installed on a physical iPhone, so if the App Store version is newer than SDK 58, use the dev build below.
+
+### If the store Expo Go is newer than SDK 58
+
+SDK 59 is expected in early January 2027; store Expo Go will then reject this SDK 58 app with "Project is incompatible with this version of Expo Go". Options:
+
+- **Simulator / emulator / Android phone:** install the SDK 58 Expo Go from <https://expo.dev/go>. On Android, after a cold boot reinstall it with `adb install -r <Expo-Go-58 apk>`.
+- **Dev build (no Expo Go at all):**
+  - Android: `npm run android:native` (emulator), or `npm run android:native -- --device` (USB phone). Needs Android Studio's SDK and JDK 17.
+  - iOS: `npm run ios:native` (simulator), or `npm run ios:native -- --device` (USB iPhone with _Developer Mode_ on). Needs Xcode; the first run may ask you to pick a signing team in Xcode (a free Apple ID works).
+  - Native `ios/` and `android/` folders are generated locally and gitignored.
+
+### Useful switches
+
+- **Failure injection:** about 1 in 5 `listNotices` / `getNotice` requests fail, so the error, retry and offline states are visible (`listNoticeRefs`, used for badges and mark-all, never fails). Toggle it in **Stats → Developer → Simulate failures**, or set the start-up default with `EXPO_PUBLIC_MOCK_FAILURES_ENABLED=true|false` (see `.env.example`; default `true`).
+- **Several Expo projects at once?** Give each its own Metro port: `npx expo start --port <n>`, then `adb reverse tcp:<n> tcp:<n>` on Android.
+- **Checks:** `npm run check` = typecheck + lint + tests (144 tests). The git hooks run lint, format and related tests on commit, and the full check on push.
 
 ## Screenshots
 
@@ -62,13 +100,13 @@ The look is a presentation-only restyle ([`CR-001-visual-polish.md`](CR-001-visu
 - **Row dates** are relative up to 7 days ("2 h ago", "3 d ago"), then absolute; detail keeps the full date.
 - **No hard-coded colours:** an ESLint rule bans hex/`rgb()` literals outside `tokens.ts`.
 - **Accessibility:** every text pair is at least 4.5:1 (checked; see the PR), 44 pt targets, layout holds at the largest text size.
-- **Toast actions on TalkBack:** sonner-native's toast positioner is 0 pt tall (its toasts are absolutely positioned), and Android leaves views outside their parent's bounds out of the accessibility tree, so Undo/Retry could not be focused. The `<Toaster/>` now gives the positioner real height (`positionerStyle`), and action toasts stay up ~10 s while a screen reader is on.
+- **Toast actions on TalkBack:** sonner-native's toast positioner is 0 pt tall (its toasts are absolutely positioned), and Android leaves views outside their parent's bounds out of the accessibility tree, so Undo/Retry could not be focused. The `<Toaster/>` now gives the positioner real height (`positionerStyle`), and action toasts stay up ~10 s while a screen reader is on. Toasts fade rather than slide, so TalkBack's focus outline lands on the drawn button.
 - **Detail image** is an inset card with all four corners rounded (16, like the list cards); loading, failed and skeleton states share that shape.
 - Impeccable 4.13.22 is installed at project level (`.claude/`, added in its own PR) as a design-review checklist for native (web-only modes are unused).
 
 ## Before shipping
 
-- **Tests:** screen-level component/integration tests plus end-to-end flows (e.g. Maestro). The current 120 tests cover the data/state layers, list states, auth, detail states, and metrics aggregation.
+- **Tests:** screen-level component/integration tests plus end-to-end flows (e.g. Maestro). The current 144 tests cover the data/state layers, list states, auth, detail states, and metrics aggregation.
 - **Crash reporting:** Sentry with source-map upload and release health (native crash reporting needs a dev build, not Expo Go).
 - **Delivery:** EAS Build + EAS Update and CI (typecheck, lint, tests) on pull requests.
 - **EAS preview APK / store builds** so reviewers don't need Expo Go (also removes the SDK-version problem above). A deliberate non-goal for now.
@@ -106,7 +144,7 @@ The look is a presentation-only restyle ([`CR-001-visual-polish.md`](CR-001-visu
 | Empty body (`ntc_0008`)                      | List omits the preview line; detail shows "No further details provided." (this record still has an image).                                                    |
 | Expired notices (15)                         | Shown, tagged "Expired", muted, and **sorted after all active notices** (emergency included).                                                                 |
 | No image (`ntc_0004` + 17 others)            | The image block is omitted entirely.                                                                                                                          |
-| Broken image (`ntc_0016`, `example.invalid`) | A reserved 2:1 box shows "Image unavailable" — no crash, no retry loop, no layout jump.                                                                       |
+| Broken image (`ntc_0016`, `example.invalid`) | The inset 2:1 image card shows "Image unavailable" — no crash, no retry loop, no layout jump.                                                                 |
 | Future-dated (`ntc_0020`)                    | Treated as not yet published and **excluded everywhere** (list, unread counts, by-id returns not-found). 44 of 45 notices are visible. Uses the device clock. |
 
 ### List ordering and unread badges
@@ -117,7 +155,7 @@ The look is a presentation-only restyle ([`CR-001-visual-polish.md`](CR-001-visu
 ### Stale / offline behaviour (PRD F4)
 
 - Per-feed health is tracked in an in-memory store (`list/state/feedHealthStore.ts`), reset on app restart. `isStale = hasData && lastFailureAt > lastSuccessAt`; the persisted cache's `dataUpdatedAt` counts as a success, so a restored-offline feed goes stale only when its launch refetch fails.
-- A failed refresh **keeps the saved list** and shows the banner "Showing saved notices. Last updated … May be out of date." with Retry; it clears on the next success.
+- A failed refresh **keeps the saved list** and shows the banner "Showing saved notices · Updated 2 min ago. May be out of date." with Retry; it clears on the next success.
 - A **load-more** failure alone shows only the inline footer error + Retry — never the banner (the loaded pages are still fresh).
 - With **no data and a failure**, the user sees a full-screen error with Retry. NetInfo is not used; offline is inferred from request failure (`networkMode: 'always'`).
 

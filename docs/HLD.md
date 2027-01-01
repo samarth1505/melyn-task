@@ -1,8 +1,8 @@
 # High-Level Design: Melyn Community Notices
 
-Status: v1, engineering lead draft for review
+Status: v1.3, implemented. T1–T4, FIX and T5 (CR-001) are merged to `main`; this document reflects the shipped app.
 Inputs: [`PRD.md`](../PRD.md) (Draft v1), take-home brief (`TASK.pdf`), `notices.json` (45 notices)
-Companion: [`ROADMAP.md`](./ROADMAP.md) (4 tasks: 1 foundation + 3 parallel)
+Companion: [`ROADMAP.md`](./ROADMAP.md) (4 tasks: 1 foundation + 3 parallel, then FIX and T5) · Visual system: [`DESIGN.md`](../DESIGN.md), change request [`CR-001`](../CR-001-visual-polish.md)
 
 ---
 
@@ -46,7 +46,7 @@ All decisions were confirmed with the product/engineering owner before drafting.
 | List | **FlashList v2** | Recycling list with no size estimates on the New Architecture; Expo Go supported. Meets the PRD's virtualisation intent ("FlatList"). | FlatList |
 | Styling | **NativeWind** (Tailwind) + typed tokens in `tailwind.config` | Fast, consistent utility styling; tokens give one source of truth for colours and spacing. | StyleSheet + tokens; Tamagui |
 | Images | **expo-image** | Built-in caching, `onLoad`/`onError`, placeholder, `contentFit`. | RN `<Image>` |
-| Toasts | **sonner-native** | Action buttons (Undo, Retry), accessible, Expo Go compatible. `<Toaster positionerStyle>` gives the 0 pt positioner height so Android exposes the action to TalkBack (CR-FIX-1). | Custom toast |
+| Toasts | **sonner-native** | Action buttons (Undo, Retry), accessible, Expo Go compatible. `<Toaster positionerStyle>` gives the 0 pt positioner height so Android exposes the action to TalkBack (CR-FIX-1). Toasts **fade** in/out instead of sliding, so their accessibility bounds match where they're drawn (F-8). | Custom toast |
 | Typeface (CR-001) | **Atkinson Hyperlegible** via `@expo-google-fonts/atkinson-hyperlegible` (`useFonts` in the splash gate), system font fallback | Designed for low-vision legibility; suits a wide range of ages and eyesight. Regular and Bold only, so "semibold" renders Bold. | Inter; system font only |
 | Icons (CR-001) | **`@expo/vector-icons`** (Ionicons), decorative | Ships with Expo; one family, no extra native code. | expo-symbols (iOS-only); custom SVGs |
 | Motion (CR-001) | **Reanimated 4**: press 0.98/120 ms, first-screenful entrance, read transition 200 ms, chip 180 ms, skeleton pulse (also the shimmer over a loading detail image); ease-out only; off or instant under Reduce Motion (`useReducedMotion`) | Confirms actions without decorating; already installed. | Layout-animation defaults; haptics (deferred: README "With more time") |
@@ -64,7 +64,7 @@ All decisions were confirmed with the product/engineering owner before drafting.
 | Lint / format / types | **ESLint** (`eslint-config-expo` flat) + **Prettier** (+ `prettier-plugin-tailwindcss`); TS `strict` + `noUncheckedIndexedAccess` | Mainstream, with an RN hooks ruleset. | Biome |
 | Tests | **jest-expo + React Native Testing Library** on data/state layers, plus a few list-state component tests | Highest-value correctness checks with low setup. | E2E (Maestro); no tests |
 | Quality gates | `npm run check` = typecheck + lint + test, enforced by **Husky + lint-staged** git hooks. **pre-commit**: ESLint (`--max-warnings=0`) + Prettier + related Jest tests on staged files, then a whole-project typecheck. **pre-push**: full `npm run check`. Never use `--no-verify`. | Added 2026-12-31 (owner decision) so no task can commit red code. | GitHub Actions (still out of scope) |
-| Git | **`main` is the integration branch.** T1 lands on `main`; T2–T4 branch from `origin/main` and are squash-merged back, one commit per task. | — | Stacked PRs; a throwaway `samarth1505/dweq0` branch (dropped) |
+| Git | **`main` is the integration branch.** T1 landed on `main`. T3 was merged directly (user-authorised). T2, T4, FIX and T5 each opened a GitHub PR from a branch off `origin/main`; the lead reviewed it, then it was squash-merged (one commit per PR). | — | Stacked PRs; a throwaway `samarth1505/dweq0` branch (dropped) |
 | Run paths | **Expo Go (SDK 58)** · fallback **Expo Go 58 from [expo.dev/go](https://expo.dev/go)** for simulators/emulators whose store Expo Go has moved on · dev build via **`npm run ios:native` / `npm run android:native`** (`expo run:*`, native folders generated locally and gitignored) | Keeps the reviewer on Expo Go while surviving the store SDK bump (R-1); the dev build needs no Expo Go at all | EAS preview/store build (future, §1 non-goal) |
 
 Library versions: "latest stable at scaffold time", installed with `npx expo install` so they match the SDK and are pinned in `package.json` by T1.
@@ -329,7 +329,7 @@ Per feed, track `lastFailureAt` (initial/background refetch/refresh failures) an
 isStale = hasData && lastFailureAt > lastSuccessAt
 ```
 
-- Banner text: **"Showing saved notices. Last updated {dataUpdatedAt}. May be out of date."** with a Retry button that triggers refresh.
+- Banner text: **"Showing saved notices · Updated {relative time}. May be out of date."** (CR-001 copy; it keeps all three PRD F4 parts) with a Retry button that triggers refresh.
 - It clears on the next success for that feed.
 - **On launch** the persisted feed renders immediately (no spinner) while a background refetch runs. If that refetch fails, the banner appears.
 - A **load-more failure alone does not raise the banner.** It shows the inline footer error, since the loaded pages are fresh.
@@ -382,7 +382,7 @@ isStale = hasData && lastFailureAt > lastSuccessAt
 - Providers (outer to inner): `GestureHandlerRootView` → `SafeAreaProvider` → `PersistQueryClientProvider` → `Stack` + `<Toaster />`.
 - `HeaderActions` (T1, shared) shows "Stats" and "Log out" (`useSessionStore.signOut()`). After logout the gate shows Login automatically.
 - `app/_layout.tsx` exports Expo Router's `ErrorBoundary`, which renders `ErrorFallback` (T4) with a "Try again" action.
-- T1 ships a **placeholder Login** with a "Continue (dev)" button that signs in a fixed dev session, so T2 and T4 can work past the gate before T3 lands.
+- T1 ships a **placeholder Login** with a "Continue (dev)" button that signs in a fixed dev session, so T2 and T4 can work past the gate before T3 lands. (T3 replaced it with the real MOCK phone + OTP flow.)
 
 ---
 
@@ -402,11 +402,14 @@ isStale = hasData && lastFailureAt > lastSuccessAt
 | Stale | §7.4 rule | banner above list + Retry |
 | End of list | `!hasNextPage`, items > 0 | footer "You're all caught up · {total} notices" |
 
-**Row anatomy:**
-- Unread dot and semibold title. Read rows have a regular-weight title, no dot, and muted text.
-- High priority gets an accent left border **plus** a "High priority" tag (not colour alone).
-- The title is truncated to 2 lines. The body preview is 1–2 lines and omitted when the body is empty.
-- Category, department and date sit in a meta row. Expired rows get an "Expired" tag and muted treatment.
+**Header (CR-001):** fixed, not collapsing. A large "Notices" title, a one-line summary ("N unread" for the selected filter, or "You're all caught up"), a quiet "Mark all as read" text action, and Stats / Log out. The filter chips sit fixed below it (pills, the selected one filled teal, a quiet unread count inside, no red badge). Only the rows scroll.
+
+**Row anatomy (CR-001):**
+- A white card on the warm background with no side border. The category label sits above the title.
+- Unread: a small teal dot and a bold title. Read: regular weight, muted title, no dot.
+- High priority: a "High priority" tag with an icon plus a faint card tint. **Emergency** rows (all high priority) use the danger colour for both; other high-priority rows use the amber accent. Never colour alone.
+- The title is truncated to 2 lines. The body preview is up to 2 lines and omitted when the body is empty.
+- The meta line is department · date, **relative up to 7 days** ("3 d ago"), then absolute ("Dec 18, 2026"). Expired rows get an "Expired" tag and muted treatment.
 
 ### 9.2 Notice detail (T3)
 
@@ -415,9 +418,9 @@ isStale = hasData && lastFailureAt > lastSuccessAt
 | Loading (cache miss) | skeleton |
 | Not found (`NotFoundError`) | "This notice isn't available" + Back |
 | Error (`NetworkError`) | `ErrorState` + Retry |
-| Loaded | title (full, wraps), tags (High priority / Expired), department, published date, image block, body |
-| Image loading | reserved 2:1 box with neutral placeholder |
-| Image failed | same box, icon + "Image unavailable", no retry loop |
+| Loaded | inset image card at the top (2:1, 20 pt gutters, all four corners 16), then the title (full, wraps), department · published date, tags (High priority / Expired / category), body (16/24, readable line length). A solid warm header with a 44 pt Back button |
+| Image loading | the same inset 2:1 box with a **slow shimmer** (the shared skeleton pulse) until the image loads or fails; still under Reduce Motion |
+| Image failed | same inset box on `surfaceMuted`, icon + "Image unavailable", no retry loop |
 | Empty body | muted "No further details provided." |
 
 Marking read: on first successful render with data, `markRead(userId, id)` runs once in an effect. Going back shows the row muted immediately because both screens read the same store.
@@ -457,7 +460,7 @@ Marking read: on first successful render with data, `markRead(userId, id)` runs 
 - Priority and read state are never conveyed by colour alone.
 - **Reduce Motion (CR-001):** press scale, entrance, read transition, chip highlight, skeleton pulse, toast enter/exit and the image fade are disabled or instant under the OS setting (`useReducedMotion`).
 - **Contrast (CR-001):** every text pair in `tokens.ts` is at least 4.5:1 (body on bg 14.0, muted on bg 5.6, white on primary 6.3, accent on its tint 5.2, danger on its tint 5.4). Checked by script; the list is in the CR-001 PR.
-- **Toast actions (CR-FIX-1):** the toast positioner is given real height so Undo/Retry are in the Android accessibility tree, and action toasts stay ~10 s while a screen reader is on.
+- **Toast actions (CR-FIX-1, F-8):** the toast positioner is given real height so Undo/Retry are in the Android accessibility tree, action toasts stay ~10 s while a screen reader is on, and toasts fade (no slide) so TalkBack's focus outline and explore-by-touch line up with the drawn button.
 
 **Performance**
 - FlashList v2 with memoised `NoticeRow` (`React.memo`) and a stable `keyExtractor`/`renderItem`.

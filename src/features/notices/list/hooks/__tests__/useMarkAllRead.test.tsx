@@ -63,7 +63,7 @@ describe('unread counts + mark all as read', () => {
     expect(result.current.counts.all).toBe(90);
     expect(result.current.markAll.unreadCount).toBe(0); // button disabled
     expect(mockToastSuccess).toHaveBeenCalledWith(
-      'Marked 30 as read',
+      '30 marked as read',
       expect.objectContaining({ action: expect.objectContaining({ label: 'Undo' }) }),
     );
   });
@@ -75,7 +75,7 @@ describe('unread counts + mark all as read', () => {
     useReadStore.getState().markManyRead(TEST_USER, ['ntc_0002', 'ntc_0001']);
 
     await act(() => result.current.markAll.markAllRead());
-    expect(mockToastSuccess).toHaveBeenCalledWith('Marked 29 as read', expect.anything());
+    expect(mockToastSuccess).toHaveBeenCalledWith('29 marked as read', expect.anything());
 
     const { action } = mockToastSuccess.mock.calls[0]![1] as { action: { onPress: () => void } };
     await act(() => action.onPress());

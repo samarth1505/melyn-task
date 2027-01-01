@@ -22,7 +22,7 @@ export function useMarkAllRead(category: CategoryFilter) {
     const { markManyRead, unmarkMany } = useReadStore.getState();
     const newlyMarked = markManyRead(userId, idsInCategory(refs, category));
     if (newlyMarked.length === 0) return;
-    toast.success(`Marked ${newlyMarked.length} as read`, {
+    toast.success(`${newlyMarked.length} marked as read`, {
       action: { label: 'Undo', onPress: () => unmarkMany(userId, newlyMarked) },
     });
   }

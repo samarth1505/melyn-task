@@ -1,9 +1,16 @@
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
+import Animated, {
+  FadeIn,
+  interpolateColor,
+  useAnimatedStyle,
+  useReducedMotion,
+} from 'react-native-reanimated';
 
 import { CATEGORY_FILTER_ORDER, CATEGORY_LABELS } from '@/features/notices/model/categories';
 import type { CategoryFilter } from '@/features/notices/model/types';
-import { AppText } from '@/shared/ui/AppText';
+import { colors, motion } from '@/shared/theme/tokens';
 import { PressableScale } from '@/shared/ui/PressableScale';
+import { useEasedProgress } from '@/shared/ui/useEasedProgress';
 
 import { formatBadgeCount, type UnreadCounts } from '../lib/unread';
 
@@ -11,6 +18,58 @@ export interface CategoryChipsProps {
   selected: CategoryFilter;
   counts: UnreadCounts;
   onSelect: (category: CategoryFilter) => void;
+}
+
+interface ChipProps {
+  label: string;
+  badge: string | null;
+  count: number;
+  isSelected: boolean;
+  onPress: () => void;
+}
+
+/** One pill: the teal highlight fades in/out and the text colour eases with it (~180 ms). */
+function Chip({ label, badge, count, isSelected, onPress }: ChipProps) {
+  const reduceMotion = useReducedMotion();
+  const progress = useEasedProgress(isSelected, motion.chip);
+  const highlightStyle = useAnimatedStyle(() => ({ opacity: progress.get() }));
+  const labelStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(progress.get(), [0, 1], [colors.text, colors.onPrimary]),
+  }));
+  const countStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(progress.get(), [0, 1], [colors.muted, colors.onPrimary]),
+  }));
+
+  return (
+    <PressableScale
+      accessibilityRole="tab"
+      accessibilityLabel={badge ? `${label}, ${count} unread` : label}
+      accessibilityState={{ selected: isSelected }}
+      onPress={onPress}
+      className="min-h-touch flex-row items-center gap-1.5 overflow-hidden rounded-full bg-surface-muted px-4 active:bg-surface-muted-pressed"
+    >
+      <Animated.View
+        pointerEvents="none"
+        style={highlightStyle}
+        className="absolute inset-0 rounded-full bg-primary"
+      />
+      <Animated.Text style={labelStyle} className="text-meta font-semibold">
+        {label}
+      </Animated.Text>
+      {badge ? (
+        // A changed count remounts this view, so the new number fades in (not under
+        // Reduce Motion).
+        <Animated.View
+          key={badge}
+          entering={reduceMotion ? undefined : FadeIn.duration(motion.chip)}
+        >
+          <Animated.Text style={countStyle} className="text-caption font-regular">
+            {badge}
+          </Animated.Text>
+        </Animated.View>
+      ) : null}
+    </PressableScale>
+  );
 }
 
 /**
@@ -27,39 +86,16 @@ export function CategoryChips({ selected, counts, onSelect }: CategoryChipsProps
       accessibilityRole="tablist"
     >
       {CATEGORY_FILTER_ORDER.map((category) => {
-        const isSelected = category === selected;
         const count = counts[category];
-        const badge = formatBadgeCount(count);
-        const label = CATEGORY_LABELS[category];
         return (
-          <PressableScale
+          <Chip
             key={category}
-            accessibilityRole="tab"
-            accessibilityLabel={badge ? `${label}, ${count} unread` : label}
-            accessibilityState={{ selected: isSelected }}
+            label={CATEGORY_LABELS[category]}
+            badge={formatBadgeCount(count)}
+            count={count}
+            isSelected={category === selected}
             onPress={() => onSelect(category)}
-            className={[
-              'min-h-touch flex-row items-center gap-1.5 rounded-full px-4',
-              isSelected ? 'bg-primary' : 'bg-surface-muted active:bg-surface-muted-pressed',
-            ].join(' ')}
-          >
-            <AppText
-              variant="meta"
-              className={['font-semibold', isSelected ? 'text-on-primary' : 'text-text'].join(' ')}
-            >
-              {label}
-            </AppText>
-            {badge ? (
-              <View>
-                <AppText
-                  variant="caption"
-                  className={isSelected ? 'text-on-primary' : 'text-muted'}
-                >
-                  {badge}
-                </AppText>
-              </View>
-            ) : null}
-          </PressableScale>
+          />
         );
       })}
     </ScrollView>

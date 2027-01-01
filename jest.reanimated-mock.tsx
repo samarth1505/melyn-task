@@ -49,6 +49,7 @@ export const useSharedValue = (initial: unknown) => {
   return shared;
 };
 export const useAnimatedStyle = (factory: () => unknown) => factory();
+export const interpolateColor = (_x: number, _in: number[], out: string[]) => out[0];
 export const useReducedMotion = () =>
   (globalThis as { __reduceMotion?: boolean }).__reduceMotion === true;
 export const withTiming = timing;
@@ -58,5 +59,6 @@ export const withSequence = (...values: unknown[]) => values[values.length - 1];
 export const cancelAnimation = () => {};
 export const interpolate = (x: number) => x;
 export const FadeIn = builder;
+export const FadeInUp = builder;
 export const FadeInDown = builder;
 export const FadeOut = builder;

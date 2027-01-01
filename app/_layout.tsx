@@ -12,6 +12,7 @@ import type { ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Toaster } from 'sonner-native';
 
@@ -30,6 +31,9 @@ import { colors, fontFamily, radius } from '@/shared/theme/tokens';
  * Toast styling from the tokens (CR §5.4): a charcoal card with light text, a light action
  * button and Atkinson type. `theme="light"` stops sonner following the OS dark theme.
  */
+/** Toast enter/exit animations are switched off under OS Reduce Motion. */
+const NO_TOAST_ANIMATION = { enter: 'none', exit: 'none' } as const;
+
 /** Tall enough for a toast with a description and an action button, plus stacking. */
 const TOAST_AREA_HEIGHT = 240;
 
@@ -66,6 +70,7 @@ export function ErrorBoundary(props: ErrorBoundaryProps) {
 }
 
 export default function RootLayout() {
+  const reduceMotion = useReducedMotion();
   useEffect(() => {
     initApiLogging();
     startMetricsCollection();
@@ -76,7 +81,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
           <RootNavigator />
-          <Toaster {...TOASTER_PROPS} />
+          <Toaster {...TOASTER_PROPS} animation={reduceMotion ? NO_TOAST_ANIMATION : undefined} />
         </PersistQueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

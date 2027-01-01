@@ -218,4 +218,5 @@ The app was planned from a written brief and a **high-level design (HLD)**: [`do
 ## Repository notes
 
 - `docs/screenshots/` holds the images above.
+- `docs/change-requests/` holds the product change requests (CR-001 to CR-003) that shaped the UI after the first build.
 - `.claude/` contains the design-review skill files used while building the UI. They are not needed to run or test the app.

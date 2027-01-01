@@ -1,5 +1,10 @@
 import '@/global.css';
 
+import {
+  AtkinsonHyperlegible_400Regular,
+  AtkinsonHyperlegible_700Bold,
+  useFonts,
+} from '@expo-google-fonts/atkinson-hyperlegible';
 import { useIsRestoring } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { Stack } from 'expo-router';
@@ -18,7 +23,7 @@ import { initApiLogging } from '@/shared/logger/logger';
 import { persistOptions } from '@/shared/query/persister';
 import { queryClient } from '@/shared/query/queryClient';
 import { ErrorFallback } from '@/shared/ui/ErrorFallback';
-import { HeaderActions } from '@/shared/ui/HeaderActions';
+import { colors, fontFamily } from '@/shared/theme/tokens';
 
 // Keep the splash screen up until all persisted state has rehydrated (see RootNavigator).
 void SplashScreen.preventAutoHideAsync();
@@ -57,8 +62,16 @@ function RootNavigator() {
   const readHydrated = useReadStore((s) => s.hydrated);
   const devHydrated = useDevSettingsStore((s) => s.hydrated);
   const signedIn = useSessionStore((s) => s.session !== null);
+  // Atkinson Hyperlegible is held behind the same splash gate. A load error must not
+  // block the app: `useFonts` reports it via the second value and we fall back to the
+  // system font.
+  const [fontsLoaded, fontError] = useFonts({
+    [fontFamily.regular]: AtkinsonHyperlegible_400Regular,
+    [fontFamily.bold]: AtkinsonHyperlegible_700Bold,
+  });
 
-  const ready = !isRestoring && sessionHydrated && readHydrated && devHydrated;
+  const ready =
+    !isRestoring && sessionHydrated && readHydrated && devHydrated && (fontsLoaded || !!fontError);
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
@@ -67,12 +80,19 @@ function RootNavigator() {
   if (!ready) return null;
 
   return (
-    <Stack>
+    <Stack
+      screenOptions={{
+        // Solid warm header, no blur or glass: identical on iOS and Android (CR §5.2).
+        headerStyle: { backgroundColor: colors.bg },
+        headerShadowVisible: false,
+        headerTintColor: colors.text,
+        headerTitleStyle: { fontFamily: fontFamily.bold, color: colors.text },
+        contentStyle: { backgroundColor: colors.bg },
+      }}
+    >
       <Stack.Protected guard={signedIn}>
-        <Stack.Screen
-          name="index"
-          options={{ title: 'Notices', headerRight: () => <HeaderActions /> }}
-        />
+        {/* The list draws its own fixed in-screen header (large title + actions). */}
+        <Stack.Screen name="index" options={{ title: 'Notices', headerShown: false }} />
         <Stack.Screen name="notice/[id]" options={{ title: '' }} />
         <Stack.Screen name="stats" options={{ title: 'Stats', presentation: 'modal' }} />
       </Stack.Protected>

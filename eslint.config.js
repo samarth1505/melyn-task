@@ -35,11 +35,28 @@ const ZUSTAND_STORE_NAMING = [
   },
 ];
 
+/**
+ * CR-001 §7.2: colours live in `src/shared/theme/tokens.ts` only. Ban hex / rgb() / hsl()
+ * literals (including Tailwind arbitrary values like `bg-[#fff]`) everywhere else.
+ */
+const COLOR_MESSAGE =
+  'No hard-coded colours: use a token from src/shared/theme/tokens.ts (className utility or `colors.*`).';
+const NO_COLOR_LITERALS = [
+  { selector: 'Literal[value=/^#[0-9a-fA-F]{3,8}$/]', message: COLOR_MESSAGE },
+  { selector: 'Literal[value=/\\[#[0-9a-fA-F]{3,8}\\]/]', message: COLOR_MESSAGE },
+  { selector: 'Literal[value=/\\b(rgba?|hsla?)\\(/]', message: COLOR_MESSAGE },
+  {
+    selector: 'TemplateElement[value.raw=/\\b(rgba?|hsla?)\\(|#[0-9a-fA-F]{6}\\b/]',
+    message: COLOR_MESSAGE,
+  },
+];
+
 module.exports = [
   ...expoConfig,
   eslintConfigPrettier,
   {
-    ignores: ['dist/*', '.expo/*', 'node_modules/*', 'coverage/*'],
+    // `.claude/` holds the vendored Impeccable skill scripts (not app code).
+    ignores: ['dist/*', '.expo/*', 'node_modules/*', 'coverage/*', '.claude/*'],
   },
   {
     // Layer rule 1: notices.json is off-limits everywhere by default.
@@ -52,6 +69,14 @@ module.exports = [
     files: ['src/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-syntax': ['error', ...ZUSTAND_STORE_NAMING],
+    },
+  },
+  {
+    // CR-001: no hard-coded colours outside the token file (tests excluded).
+    files: ['app/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}'],
+    ignores: ['src/shared/theme/tokens.ts', '**/__tests__/**', '**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': ['error', ...ZUSTAND_STORE_NAMING, ...NO_COLOR_LITERALS],
     },
   },
   {

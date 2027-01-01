@@ -65,6 +65,17 @@ describe('phone — display mask', () => {
     expect(formatPhoneMask('6045550123')).toBe('(604) 555-0123');
   });
 
+  it('drops a leading country-code 1 from pasted/autofilled input', () => {
+    expect(formatPhoneMask('+1 (604) 555-0123')).toBe('(604) 555-0123');
+    expect(formatPhoneMask('16045550123')).toBe('(604) 555-0123');
+    expect(formatPhoneMask('1 604 555 0123')).toBe('(604) 555-0123');
+  });
+
+  it('keeps a typed leading 1 until the 11th digit arrives', () => {
+    expect(formatPhoneMask('1')).toBe('1');
+    expect(formatPhoneMask('1604555012')).toBe('(160) 455-5012');
+  });
+
   it('ignores digits past 10 and strips formatting from input', () => {
     expect(formatPhoneMask('(604) 555-012345')).toBe('(604) 555-0123');
   });

@@ -3,16 +3,23 @@ import { useCallback, useEffect, useState } from 'react';
 import { InvalidOtpError, requestOtp, verifyOtp } from '@/features/auth/api/mockAuth';
 import { formatPhoneMask, isValidPhone, toE164 } from '@/features/auth/api/phone';
 import { useSessionStore } from '@/features/auth/state/sessionStore';
+import { logger } from '@/shared/logger/logger';
 
 /** Two-step MOCK login flow (phone → OTP), driven by the Login screen (HLD §6.5). */
 type Step = 'phone' | 'otp';
 
 const OTP_LENGTH = 6;
+const GENERIC_ERROR = 'Something went wrong. Please try again.';
 
 /** Ceil-divide remaining ms to whole seconds for the resend countdown display. */
 function secondsLeft(resendAvailableAt: number | null, nowMs: number): number {
   if (resendAvailableAt === null) return 0;
   return Math.max(0, Math.ceil((resendAvailableAt - nowMs) / 1000));
+}
+
+/** Error class name only: messages could echo input, so they are never logged. */
+function errorName(error: unknown): string {
+  return error instanceof Error ? error.name : typeof error;
 }
 
 /**
@@ -75,6 +82,10 @@ export function useLoginFlow() {
       setOtpRaw('');
       setOtpError(null);
       startCooldown(resendAt);
+    } catch (error) {
+      // Phone step: the error belongs under the phone field. Never log the number.
+      logger.error('login: sendCode failed', { errorName: errorName(error) });
+      setPhoneError(GENERIC_ERROR);
     } finally {
       setIsSubmitting(false);
     }
@@ -89,6 +100,9 @@ export function useLoginFlow() {
       setOtpRaw('');
       setOtpError(null);
       startCooldown(resendAt);
+    } catch (error) {
+      logger.error('login: resend failed', { errorName: errorName(error) });
+      setOtpError(GENERIC_ERROR);
     } finally {
       setIsSubmitting(false);
     }
@@ -109,7 +123,8 @@ export function useLoginFlow() {
         setOtpError(error.message);
         setOtpRaw('');
       } else {
-        throw error;
+        logger.error('login: verifyCode failed', { errorName: errorName(error) });
+        setOtpError(GENERIC_ERROR);
       }
     } finally {
       setIsSubmitting(false);

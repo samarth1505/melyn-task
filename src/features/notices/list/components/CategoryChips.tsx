@@ -28,7 +28,7 @@ export function CategoryChips({ selected, counts, onSelect }: CategoryChipsProps
         return (
           <Pressable
             key={category}
-            accessibilityRole="button"
+            accessibilityRole="tab"
             accessibilityLabel={badge ? `${label}, ${count} unread` : label}
             accessibilityState={{ selected: isSelected }}
             onPress={() => onSelect(category)}

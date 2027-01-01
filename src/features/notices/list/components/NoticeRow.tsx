@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useReducedMotion } from 'react-native-reani
 import { categoryLabel } from '@/features/notices/model/categories';
 import type { Notice } from '@/features/notices/model/types';
 import { useIsRead } from '@/features/notices/state/readStore';
-import { motion, shadows } from '@/shared/theme/tokens';
+import { motion } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/AppText';
 import { FirstLoadEntrance } from '@/shared/ui/FirstLoadEntrance';
 import { PressableScale } from '@/shared/ui/PressableScale';
@@ -39,10 +39,28 @@ export function noticeRowLabel(notice: Notice, isRead: boolean): string {
 }
 
 /**
+ * Card fill and 1 px edge for a row (CR-002 §3.5). Precedence: expired wins (quiet card),
+ * then emergency, high priority, unread, read. Unread on a priority card is still shown by
+ * the dot and the semibold title, so nothing relies on colour alone.
+ */
+export function cardStateClass(state: {
+  isExpired: boolean;
+  isEmergency: boolean;
+  isHigh: boolean;
+  isUnread: boolean;
+}): string {
+  if (state.isExpired) return 'bg-expired border-edge';
+  if (state.isEmergency) return 'bg-emergency border-emergency-edge';
+  if (state.isHigh) return 'bg-priority border-priority-edge';
+  if (state.isUnread) return 'bg-unread border-unread-edge';
+  return 'bg-surface border-edge';
+}
+
+/**
  * One list row (CR §5.1). Subscribes to its own read flag, so marking one notice re-renders
- * one row. One marker set per row: high priority is a tag with an icon plus a faint card
- * tint (danger for emergency, accent otherwise); unread is a bold title plus a teal dot.
- * Nothing relies on colour alone.
+ * one row. Priority is a tag with an icon plus the card tint (emergency red, high-priority
+ * amber); unread is a semibold title plus a teal dot (and the teal card when nothing
+ * higher applies). Nothing relies on colour alone.
  */
 export const NoticeRow = memo(function NoticeRow({
   notice,
@@ -75,8 +93,12 @@ export const NoticeRow = memo(function NoticeRow({
   const isEmergency = notice.category === 'emergency';
   const hasPreview = notice.body.trim() !== '';
 
-  let cardTint = 'bg-surface';
-  if (isHigh) cardTint = isEmergency ? 'bg-danger-wash' : 'bg-accent-wash';
+  const cardClass = cardStateClass({
+    isExpired: notice.isExpired,
+    isEmergency: isHigh && isEmergency,
+    isHigh,
+    isUnread: !shownRead,
+  });
 
   const titleRegular = shownRead || notice.isExpired;
   const title = (
@@ -94,8 +116,7 @@ export const NoticeRow = memo(function NoticeRow({
         accessibilityRole="button"
         accessibilityLabel={noticeRowLabel(notice, isRead)}
         onPress={() => onPress(notice.id)}
-        style={shadows.card}
-        className={`mx-gutter mb-card-gap min-h-touch gap-1 rounded-card p-card-pad ${cardTint}`}
+        className={`mx-gutter mb-card-gap min-h-touch gap-1 rounded-card border p-card-pad ${cardClass}`}
       >
         <View className="flex-row items-center justify-between gap-2">
           <AppText variant="caption">{categoryLabel(notice.category)}</AppText>

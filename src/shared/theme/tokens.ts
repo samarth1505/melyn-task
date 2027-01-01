@@ -1,12 +1,12 @@
 /**
- * Design tokens — the single source of truth for colour, type, spacing, radius, depth and
+ * Design tokens — the single source of truth for colour, type, spacing, radius and
  * motion. `DESIGN.md` (repo root) describes the intent; this file is the implementation
  * (CR-001 §4).
  *
  * Consumed in two places:
  *  - `tailwind.config.ts` maps these into Tailwind's theme (so `className` utilities
  *    like `text-muted` or `bg-danger` resolve to these values).
- *  - Runtime code that can't use `className` (icon colours, shadows, Reanimated timing,
+ *  - Runtime code that can't use `className` (icon colours, Reanimated timing,
  *    the status bar) imports the raw values from here.
  *
  * This is the only file allowed to contain colour literals (ESLint enforces it). Keep it
@@ -15,13 +15,13 @@
 
 /** Colour palette. Priority/read state must never be conveyed by colour alone (a11y). */
 export const colors = {
-  /** App background (warm off-white). */
-  bg: '#FAF7F2',
+  /** App background (warm off-white; deep enough that white cards stand off it, CR-002). */
+  bg: '#F5F1EA',
   /** Cards, inputs, stat rows. */
   surface: '#FFFFFF',
   /** Skeletons, chips at rest, secondary buttons, failed-image placeholder. */
   surfaceMuted: '#F1ECE4',
-  /** Hairlines (used sparingly — depth comes from tone, not borders). */
+  /** Hairlines and dividers (inputs, banners). Cards use `edge` and friends below. */
   border: '#E7DFD3',
   /** Primary text (14:1 on bg). */
   text: '#2B2622',
@@ -49,6 +49,25 @@ export const colors = {
   dangerWash: '#F9EDED',
   /** 12% primary: quiet teal highlights. */
   primarySoft: '#E4EDED',
+
+  /**
+   * Notice card states (CR-002 §3.5). Each is a solid fill plus a 1 px edge so every card
+   * separates from the page. Precedence: expired, emergency, high priority, unread, read.
+   */
+  /** Edge of a read (white) card, of an expired card and of a chip at rest. */
+  edge: '#D6CDBE',
+  /** Unread card fill and its edge (a lighter shade of the teal). */
+  unread: '#DCEBE8',
+  unreadEdge: '#A9CBC6',
+  /** Expired card: quiet, slightly off-white. Edge is `edge`. */
+  expired: '#EFEBE3',
+  /** High-priority (non-emergency) card fill, edge and tag text (6.1:1 on the fill). */
+  priority: '#F9E8C9',
+  priorityEdge: '#E0BC72',
+  priorityText: '#8A4205',
+  /** Emergency card fill and edge. Its tag text is `danger`. */
+  emergency: '#F9E0DC',
+  emergencyEdge: '#DE9C94',
 
   /** Pressed tones (slightly deeper than the resting colour). */
   primaryPressed: '#17534F',
@@ -97,21 +116,10 @@ export const radius = {
   md: 10,
   /** Inputs. */
   input: 12,
-  /** Cards, detail image bottom corners. */
-  card: 16,
+  /** Cards, banners and the detail image (CR-002: tighter than CR-001's 16). */
+  card: 12,
   /** Chips and tags. */
   full: 9999,
-} as const;
-
-/** A very soft, low-opacity, large-blur shadow (no hairline alongside it). */
-export const shadows = {
-  card: {
-    shadowColor: colors.text,
-    shadowOpacity: 0.06,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 1,
-  },
 } as const;
 
 /** Motion (ms) and easing. Ease-out only — no bounce or elastic (CR §5.5). */

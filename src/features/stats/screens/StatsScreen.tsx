@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Switch, View } from 'react-native';
 
 import { useDevSettingsStore, useFailuresEnabled } from '@/shared/config/devSettingsStore';
-import { colors, shadows } from '@/shared/theme/tokens';
+import { colors } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { Screen } from '@/shared/ui/Screen';
@@ -70,7 +70,7 @@ export function StatsScreen() {
       <TestErrorThrower armed={throwTestError} />
       <ScrollView contentContainerClassName="gap-8 pb-8" showsVerticalScrollIndicator={false}>
         <View className="gap-3">
-          <View style={shadows.card} className="rounded-card bg-surface px-card-pad">
+          <View className="rounded-card border border-edge bg-surface px-card-pad">
             <Metric label="Requests" value={String(requestCount)} />
             <Divider />
             <Metric label="Failure rate" value={`${Math.round(failureRate * 100)}%`} />
@@ -101,8 +101,7 @@ export function StatsScreen() {
             accessibilityHint="About 1 in 5 list and detail requests will fail"
             accessibilityState={{ checked: failuresEnabled }}
             onPress={() => useDevSettingsStore.getState().setFailuresEnabled(!failuresEnabled)}
-            style={shadows.card}
-            className="min-h-touch flex-row items-center justify-between gap-4 rounded-card bg-surface p-card-pad"
+            className="min-h-touch flex-row items-center justify-between gap-4 rounded-card border border-edge bg-surface p-card-pad"
           >
             <View className="flex-1">
               <AppText variant="body" className="font-semibold">
@@ -132,8 +131,7 @@ export function StatsScreen() {
           <Pressable
             onLongPress={() => setThrowTestError(true)}
             accessibilityLabel={`App version ${APP_VERSION}`}
-            style={shadows.card}
-            className="min-h-touch justify-center gap-1 rounded-card bg-surface p-card-pad"
+            className="min-h-touch justify-center gap-1 rounded-card border border-edge bg-surface p-card-pad"
           >
             <AppText variant="body" className="font-semibold">
               Version {APP_VERSION}

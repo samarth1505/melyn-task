@@ -141,8 +141,8 @@ The category is always shown by the pill (icon + label), so the tint never carri
 | Any category on an expired card | outline, `expired-text` | the category's icon |
 
 ### State
-- **Unread:** a small filled dot (label "Unread") and a bold title. The dot is **red (`danger`) on emergency and high-priority notices, teal (`primary`) on the rest**. Read: regular weight, no dot.
-- **High priority:** a "High priority" badge (alert icon) on every high-priority notice in any category. It **wears its category's badge colours** (event green, service teal, general neutral, emergency red). **On an expired notice it turns red** like the emergency badge. `danger` on `danger-badge` is 4.8:1.
+- **Unread:** a small filled dot (label "Unread") and a bold title. The dot is **red (`danger`) on emergency notices only, grey (`expired-text`) on expired notices, teal (`primary`) on the rest** (high priority alone does not make it red). Read: regular weight, no dot.
+- **High priority:** a "High priority" badge (alert icon) on every high-priority notice in any category. It is the **neutral (general) badge** (`surface-muted`) on every non-emergency notice, **red** (`danger` on `danger-badge`, 4.8:1) on emergency notices, and **looks like the Expired label** (`expired-label` fill, `expired-text`) on any expired notice.
 - **Expired:** the `expired` surface, a compact label (clock icon + "Expired") in `expired-text` #625E57 on `expired-label` #E5E0D8. Secondary text on it is `expired-text`. **No teal text on the expired surface** (4.4:1).
 
 ### Contrast (text pairs, all at least 4.5:1)
@@ -160,7 +160,7 @@ Card edges are faint on the page (about 1.2:1), so a card's meaning always comes
 ### Named Rules
 **The Never Colour Alone Rule.** Category, unread, expired and priority are always also carried by an icon, a label, a dot or weight.
 
-**The Expired Wins Rule.** An expired notice always gets the muted expired surface, whatever its category; it keeps its category pill and any priority badge (which turns red).
+**The Expired Wins Rule.** An expired notice always gets the muted expired surface, whatever its category; it keeps its category pill and any priority badge (which takes the Expired-label colours), and its dot is grey.
 
 ## Typography
 The **platform system font** (SF Pro on iOS, Roboto on Android). No font family is set in the app, so there is nothing to load. Weights: 400, 500, 600, 700, and "semibold" is a real 600. Atkinson Hyperlegible (CR-001 §9) was replaced by the system font on the owner's request. Tight tracking only at the largest size. Everything respects dynamic type, so no fixed heights on text containers.
@@ -187,7 +187,7 @@ Cards 14, inputs and buttons 12, the bottom sheet 24 on top, chips, pills and ba
 - **Header.** "Notices" (Title), the unread badge (teal circle, white number: unread in the selected filter, "99+" above 99, hidden at 0), the three-dot "More actions" button and the gear "Settings" button (44 pt, labelled). No search.
 - **Filter chips.** White pill with a 1 px teal border; selected is filled `primary` with white text (dark teal while pressed). Horizontally scrollable with end padding, hidden indicators, labels never clipped. Count is a quiet number.
 - **Notice card.** 14 radius, 16 padding, category tint + border. Top row: the category pill (icon + label) and the High priority badge on the left; on the right the unread dot (red on emergency and high priority, teal otherwise) and/or the compact Expired label. Then the title (Body, bold while unread, 2 lines with an ellipsis), the summary (Meta, 2 lines), and the source · date line (Meta, secondary colour; wraps, never truncates).
-- **Tag / badge.** Small pill: text + optional icon. Tones: neutral, event, service, danger, expired.
+- **Tag / badge.** Small pill: text + optional icon. Tones: neutral, danger, expired.
 - **Pull to refresh.** The spinner is teal (`primary`).
 - **Button.** Primary filled teal, secondary on `surface-muted`, ghost teal text, `dangerSoft` very light red with red text and a slight-red border (Log out). 44 pt minimum. Pressed: scale to 0.98 and a tone change.
 - **Bottom sheet.** White, 24 px top corners, centred title, a hairline, then a full-width primary button; the disabled reason shows only at 0 unread.

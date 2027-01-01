@@ -5,22 +5,11 @@ import type { ColorToken } from '@/shared/theme/tokens';
 import { AppText } from './AppText';
 import { Icon, type IconName } from './Icon';
 
-type Tone = 'neutral' | 'danger' | 'expired' | 'event' | 'service';
+type Tone = 'neutral' | 'danger' | 'expired';
 
 const TONE_CLASS: Record<Tone, { container: string; text: string; icon: ColorToken }> = {
   neutral: { container: 'border-transparent bg-surface-muted', text: 'text-text', icon: 'text' },
-  // Category badge tones: the "High priority" badge takes its category's pill colours.
-  event: {
-    container: 'border-transparent bg-event-pill',
-    text: 'text-primary-pressed',
-    icon: 'primaryPressed',
-  },
-  service: {
-    container: 'border-transparent bg-service-pill',
-    text: 'text-primary-pressed',
-    icon: 'primaryPressed',
-  },
-  // The red badge (emergency, and any expired priority notice): `danger` on a light red fill with a red edge (4.8:1).
+  // The red badge (emergency priority): `danger` on a light red fill with a red edge (4.8:1).
   danger: {
     container: 'border-emergency-edge bg-danger-badge',
     text: 'text-danger',

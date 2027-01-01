@@ -183,12 +183,20 @@ describe('NoticeRow dot and priority badge', () => {
   const [base] = makeNotices(1);
 
   it.each([
-    ['event', 'high', 'bg-danger'],
-    ['general', 'high', 'bg-danger'],
-    ['emergency', 'normal', 'bg-danger'],
-    ['service', 'normal', 'bg-primary'],
-  ] as const)('dot colour for %s / %s priority is %s', async (category, priority, expected) => {
-    await render(<NoticeRow notice={{ ...base!, category, priority }} onPress={jest.fn()} />);
-    expect(JSON.stringify(screen.getByTestId('unread-dot').props)).toContain(expected);
-  });
+    ['event', 'high', false, 'bg-primary'],
+    ['general', 'high', false, 'bg-primary'],
+    ['service', 'normal', false, 'bg-primary'],
+    ['emergency', 'normal', false, 'bg-danger'],
+    ['emergency', 'high', false, 'bg-danger'],
+    ['event', 'high', true, 'bg-expired-text'],
+    ['emergency', 'high', true, 'bg-expired-text'],
+  ] as const)(
+    'dot for %s / %s priority (expired: %s) is %s',
+    async (category, priority, isExpired, expected) => {
+      await render(
+        <NoticeRow notice={{ ...base!, category, priority, isExpired }} onPress={jest.fn()} />,
+      );
+      expect(JSON.stringify(screen.getByTestId('unread-dot').props)).toContain(expected);
+    },
+  );
 });

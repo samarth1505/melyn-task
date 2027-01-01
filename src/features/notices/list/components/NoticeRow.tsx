@@ -100,8 +100,12 @@ export const NoticeRow = memo(function NoticeRow({
     isExpired: notice.isExpired,
     isUnread: !shownRead,
   });
-  // The unread dot is red on emergency and high-priority notices, teal otherwise.
-  const dotColor = isHigh || notice.category === 'emergency' ? 'bg-danger' : 'bg-primary';
+  // The unread dot is grey on expired notices, red on emergency notices, teal otherwise.
+  const dotColor = notice.isExpired
+    ? 'bg-expired-text'
+    : notice.category === 'emergency'
+      ? 'bg-danger'
+      : 'bg-primary';
   // Secondary text is `muted`; on the expired surface it is `expiredText` (no teal there).
   const metaText = notice.isExpired ? 'text-expired-text' : 'text-muted';
 

@@ -36,7 +36,7 @@ Tone: calm, respectful, community-first. Emergency is the only exception and the
 ## Product Principles
 1. Urgent first: emergency stays the loudest thing on screen; everything else is quiet.
 2. Calm by default: depth from tone and a very soft shadow, not borders, glass, gradients or glow.
-3. Legible for everyone: Atkinson Hyperlegible, body 16 or larger, dynamic type respected, text pairs at least 4.5:1.
+3. Legible for everyone: the native system font, body 16 or larger, dynamic type respected, text pairs at least 4.5:1.
 4. Never colour alone: priority, read, expired and emergency are also carried by text, shape or weight.
 5. Motion confirms, never decorates: short ease-out only, and off under Reduce Motion.
 

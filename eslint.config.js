@@ -39,7 +39,8 @@ module.exports = [
   ...expoConfig,
   eslintConfigPrettier,
   {
-    ignores: ['dist/*', '.expo/*', 'node_modules/*', 'coverage/*'],
+    // `.claude/` holds the vendored Impeccable skill scripts (not app code).
+    ignores: ['dist/*', '.expo/*', 'node_modules/*', 'coverage/*', '.claude/*'],
   },
   {
     // Layer rule 1: notices.json is off-limits everywhere by default.

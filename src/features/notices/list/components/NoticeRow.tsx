@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useReducedMotion } from 'react-native-reani
 import { categoryLabel } from '@/features/notices/model/categories';
 import type { Notice } from '@/features/notices/model/types';
 import { useIsRead } from '@/features/notices/state/readStore';
-import { motion } from '@/shared/theme/tokens';
+import { motion, shadows } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/AppText';
 import { FirstLoadEntrance } from '@/shared/ui/FirstLoadEntrance';
 import { PressableScale } from '@/shared/ui/PressableScale';
@@ -39,28 +39,25 @@ export function noticeRowLabel(notice: Notice, isRead: boolean): string {
 }
 
 /**
- * Card fill and 1 px edge for a row (CR-002 §3.5). Precedence: expired wins (quiet card),
- * then emergency, high priority, unread, read. Unread on a priority card is still shown by
- * the dot and the semibold title, so nothing relies on colour alone.
+ * Tile fill for a row (CR-002). Precedence: expired wins (grey), then high priority (red,
+ * emergency or not), then unread (a very slight warm-green tint) and read (white, a shade
+ * darker). Unread is also the dot and the semibold title, so nothing relies on colour alone.
  */
 export function cardStateClass(state: {
   isExpired: boolean;
-  isEmergency: boolean;
   isHigh: boolean;
   isUnread: boolean;
 }): string {
-  if (state.isExpired) return 'bg-expired border-edge';
-  if (state.isEmergency) return 'bg-emergency border-emergency-edge';
-  if (state.isHigh) return 'bg-priority border-priority-edge';
-  if (state.isUnread) return 'bg-unread border-unread-edge';
-  return 'bg-surface border-edge';
+  if (state.isExpired) return 'bg-expired';
+  if (state.isHigh) return 'bg-emergency';
+  return state.isUnread ? 'bg-unread' : 'bg-card-read';
 }
 
 /**
  * One list row (CR §5.1). Subscribes to its own read flag, so marking one notice re-renders
- * one row. Priority is a tag with an icon plus the card tint (emergency red, high-priority
- * amber); unread is a semibold title plus a teal dot (and the teal card when nothing
- * higher applies). Nothing relies on colour alone.
+ * one row. Every high-priority notice is a red tile with a red "High priority" tag and icon
+ * (expired ones go grey but keep the tag); unread is a semibold title plus a teal dot on a
+ * lightly tinted tile. Nothing relies on colour alone.
  */
 export const NoticeRow = memo(function NoticeRow({
   notice,
@@ -90,12 +87,10 @@ export const NoticeRow = memo(function NoticeRow({
   const regularStyle = useAnimatedStyle(() => ({ opacity: readProgress.get() }));
 
   const isHigh = notice.priority === 'high';
-  const isEmergency = notice.category === 'emergency';
   const hasPreview = notice.body.trim() !== '';
 
   const cardClass = cardStateClass({
     isExpired: notice.isExpired,
-    isEmergency: isHigh && isEmergency,
     isHigh,
     isUnread: !shownRead,
   });
@@ -116,7 +111,8 @@ export const NoticeRow = memo(function NoticeRow({
         accessibilityRole="button"
         accessibilityLabel={noticeRowLabel(notice, isRead)}
         onPress={() => onPress(notice.id)}
-        className={`mx-gutter mb-card-gap min-h-touch gap-1 rounded-card border p-card-pad ${cardClass}`}
+        style={shadows.card}
+        className={`mx-gutter mb-card-gap min-h-touch gap-1 rounded-card p-card-pad ${cardClass}`}
       >
         <View className="flex-row items-center justify-between gap-2">
           <AppText variant="caption">{categoryLabel(notice.category)}</AppText>
@@ -156,13 +152,7 @@ export const NoticeRow = memo(function NoticeRow({
         </AppText>
         {isHigh || notice.isExpired ? (
           <View className="mt-2 flex-row flex-wrap gap-2">
-            {isHigh ? (
-              <Tag
-                label="High priority"
-                tone={isEmergency ? 'danger' : 'accent'}
-                icon="alert-circle"
-              />
-            ) : null}
+            {isHigh ? <Tag label="High priority" tone="danger" icon="alert-circle" /> : null}
             {notice.isExpired ? <Tag label="Expired" tone="muted" /> : null}
           </View>
         ) : null}

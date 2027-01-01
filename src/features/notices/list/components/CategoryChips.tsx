@@ -46,7 +46,7 @@ function Chip({ label, badge, count, isSelected, onPress }: ChipProps) {
       accessibilityLabel={badge ? `${label}, ${count} unread` : label}
       accessibilityState={{ selected: isSelected }}
       onPress={onPress}
-      className={`min-h-touch flex-row items-center gap-1.5 overflow-hidden rounded-full border bg-surface px-4 active:bg-surface-muted ${isSelected ? 'border-primary' : 'border-edge'}`}
+      className="min-h-touch flex-row items-center gap-1.5 overflow-hidden rounded-full bg-surface-muted px-4 active:bg-surface-muted-pressed"
     >
       <Animated.View
         pointerEvents="none"
@@ -73,7 +73,7 @@ function Chip({ label, badge, count, isSelected, onPress }: ChipProps) {
 }
 
 /**
- * Filter chips: white pills with a 1 px edge, the selected one filled teal. The unread count is
+ * Filter chips: pills on `surfaceMuted`, the selected one filled teal. The unread count is
  * a quiet number inside the chip (hidden at 0, capped at "99+"); there is no red badge.
  */
 export function CategoryChips({ selected, counts, onSelect }: CategoryChipsProps) {

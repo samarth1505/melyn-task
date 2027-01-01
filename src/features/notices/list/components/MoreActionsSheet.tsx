@@ -32,8 +32,8 @@ export interface MoreActionsSheetProps {
   onDismiss: () => void;
 }
 
-const SHEET_BACKGROUND = { backgroundColor: colors.bg } as const;
-const HANDLE_INDICATOR = { backgroundColor: colors.edge } as const;
+const SHEET_BACKGROUND = { backgroundColor: colors.sheet } as const;
+const HANDLE_INDICATOR = { backgroundColor: colors.border, width: 36 } as const;
 const INSTANT = { duration: 0 } as const;
 
 function scopeLabel(category: CategoryFilter): string {
@@ -116,13 +116,16 @@ export function MoreActionsSheet({
         onDismiss();
       }}
     >
-      <BottomSheetView
-        accessibilityViewIsModal
-        style={{ paddingBottom: insets.bottom + 16, paddingHorizontal: 20, paddingTop: 4 }}
-      >
-        <AppText variant="subtitle" accessibilityRole="header" className="pb-3">
+      <BottomSheetView accessibilityViewIsModal style={{ paddingBottom: insets.bottom + 8 }}>
+        {/* System-style sheet: a centred title, a hairline, then plain full-width rows. */}
+        <AppText
+          variant="body"
+          accessibilityRole="header"
+          className="pb-3 pt-1 text-center font-semibold"
+        >
           More actions
         </AppText>
+        <View className="h-px bg-border" />
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Mark all as read"
@@ -130,11 +133,14 @@ export function MoreActionsSheet({
           accessibilityState={{ disabled: !enabled }}
           disabled={!enabled}
           onPress={onMarkAllRead}
-          className={`min-h-touch flex-row items-center gap-3 rounded-card border border-edge bg-surface p-card-pad active:bg-surface-muted ${enabled ? '' : 'opacity-60'}`}
+          className="min-h-touch flex-row items-center gap-4 px-gutter py-3 active:bg-surface-muted"
         >
           <Icon name="checkmark-done-outline" size={24} color={enabled ? 'primary' : 'muted'} />
           <View className="flex-1">
-            <AppText className="font-semibold">Mark all as read</AppText>
+            {/* Disabled: the title goes muted but the explanation stays fully readable (4.5:1). */}
+            <AppText className={`font-medium ${enabled ? 'text-text' : 'text-muted'}`}>
+              Mark all as read
+            </AppText>
             <AppText variant="meta">{description}</AppText>
           </View>
         </PressableScale>

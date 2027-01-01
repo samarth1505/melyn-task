@@ -1,12 +1,12 @@
 /**
- * Design tokens — the single source of truth for colour, type, spacing, radius and
+ * Design tokens — the single source of truth for colour, type, spacing, radius, depth and
  * motion. `DESIGN.md` (repo root) describes the intent; this file is the implementation
  * (CR-001 §4).
  *
  * Consumed in two places:
  *  - `tailwind.config.ts` maps these into Tailwind's theme (so `className` utilities
  *    like `text-muted` or `bg-danger` resolve to these values).
- *  - Runtime code that can't use `className` (icon colours, Reanimated timing,
+ *  - Runtime code that can't use `className` (icon colours, shadows, Reanimated timing,
  *    the status bar) imports the raw values from here.
  *
  * This is the only file allowed to contain colour literals (ESLint enforces it). Keep it
@@ -15,13 +15,13 @@
 
 /** Colour palette. Priority/read state must never be conveyed by colour alone (a11y). */
 export const colors = {
-  /** App background (warm off-white; deep enough that white cards stand off it, CR-002). */
-  bg: '#F5F1EA',
+  /** App background (white; tiles lift off it with a shadow, CR-002). */
+  bg: '#FFFFFF',
   /** Cards, inputs, stat rows. */
   surface: '#FFFFFF',
   /** Skeletons, chips at rest, secondary buttons, failed-image placeholder. */
   surfaceMuted: '#F1ECE4',
-  /** Hairlines and dividers (inputs, banners). Cards use `edge` and friends below. */
+  /** Hairlines and dividers (inputs, banners, the sheet handle). */
   border: '#E7DFD3',
   /** Primary text (14:1 on bg). */
   text: '#2B2622',
@@ -51,23 +51,24 @@ export const colors = {
   primarySoft: '#E4EDED',
 
   /**
-   * Notice card states (CR-002 §3.5). Each is a solid fill plus a 1 px edge so every card
-   * separates from the page. Precedence: expired, emergency, high priority, unread, read.
+   * Notice tiles (CR-002, revised after review): the page is white and every tile lifts off
+   * it with a soft shadow, no border. Precedence: expired (grey), high priority (red),
+   * unread (a very slight warm green tint plus the teal dot), read (white, a shade darker).
    */
-  /** Edge of a read (white) card, of an expired card and of a chip at rest. */
-  edge: '#D6CDBE',
-  /** Unread card fill and its edge (a lighter shade of the teal). */
-  unread: '#DCEBE8',
-  unreadEdge: '#A9CBC6',
-  /** Expired card: quiet, slightly off-white. Edge is `edge`. */
-  expired: '#EFEBE3',
-  /** High-priority (non-emergency) card fill, edge and tag text (6.1:1 on the fill). */
-  priority: '#F9E8C9',
-  priorityEdge: '#E0BC72',
+  /** Unread tile: a very slight warm-green tint. Unread is also the dot and a semibold title. */
+  unread: '#F1F7F1',
+  /** Read tile: white with a slightly darker warm shade, so it still separates from the page. */
+  cardRead: '#F7F5F1',
+  /** Expired tile: grey, for every expired notice (whatever its priority). */
+  expired: '#E9E8E5',
+  /** High-priority tile (every high-priority notice): 10% `danger` over white. */
+  emergency: '#F8E9E8',
+  /** Amber tag text: the detail screen's non-emergency priority tag. */
   priorityText: '#8A4205',
-  /** Emergency card fill and edge. Its tag text is `danger`. */
-  emergency: '#F9E0DC',
-  emergencyEdge: '#DE9C94',
+  /** Neutral and "Expired" tag fill (`text` on it is 10:1). */
+  tagMuted: '#DEDAD3',
+  /** Bottom sheet surface: a slightly warm white. */
+  sheet: '#FAF7F2',
 
   /** Pressed tones (slightly deeper than the resting colour). */
   primaryPressed: '#17534F',
@@ -120,6 +121,17 @@ export const radius = {
   card: 12,
   /** Chips and tags. */
   full: 9999,
+} as const;
+
+/** A light lift for tiles and cards: soft and low, never a heavy or blurry shadow. */
+export const shadows = {
+  card: {
+    shadowColor: colors.text,
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
 } as const;
 
 /** Motion (ms) and easing. Ease-out only — no bounce or elastic (CR §5.5). */

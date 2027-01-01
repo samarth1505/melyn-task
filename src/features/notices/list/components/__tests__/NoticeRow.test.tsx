@@ -3,7 +3,7 @@ import { act, render, screen } from '@testing-library/react-native';
 import { useReadStore } from '@/features/notices/state/readStore';
 
 import { makeNotices, signInTestUser, TEST_USER } from '../../testing/fakeNoticesApi';
-import { NoticeRow, noticeRowLabel } from '../NoticeRow';
+import { cardStateClass, NoticeRow, noticeRowLabel } from '../NoticeRow';
 
 describe('NoticeRow', () => {
   beforeEach(() => {
@@ -77,6 +77,50 @@ describe('NoticeRow read transition (CR-001 motion)', () => {
     const view = await render(<NoticeRow notice={row!} onPress={jest.fn()} holdReadStyle />);
     await act(async () => useReadStore.getState().markRead(TEST_USER, row!.id));
     await view.rerender(<NoticeRow notice={row!} onPress={jest.fn()} holdReadStyle={false} />);
+    expect(screen.queryByTestId('unread-dot')).toBeNull();
+  });
+});
+
+describe('cardStateClass (CR-002 precedence)', () => {
+  const none = { isExpired: false, isHigh: false, isUnread: false };
+
+  it('gives each state its own tile', () => {
+    expect(cardStateClass({ ...none, isUnread: true })).toBe('bg-unread');
+    expect(cardStateClass(none)).toBe('bg-card-read');
+    expect(cardStateClass({ ...none, isHigh: true })).toBe('bg-emergency');
+    expect(cardStateClass({ ...none, isExpired: true })).toBe('bg-expired');
+  });
+
+  it('applies expired > high priority > unread > read', () => {
+    expect(cardStateClass({ isExpired: true, isHigh: true, isUnread: true })).toBe('bg-expired');
+    // Every high-priority notice is red (emergency or not), read or unread; unread then shows
+    // through the dot and the semibold title.
+    expect(cardStateClass({ ...none, isHigh: true, isUnread: true })).toBe('bg-emergency');
+    expect(cardStateClass({ ...none, isHigh: true })).toBe('bg-emergency');
+  });
+});
+
+describe('NoticeRow states', () => {
+  beforeEach(() => {
+    useReadStore.setState({ byUser: {} });
+    signInTestUser();
+  });
+  const [base] = makeNotices(1);
+
+  it('keeps the priority tag and the Expired tag on an expired priority notice', async () => {
+    const notice = { ...base!, priority: 'high' as const, isExpired: true };
+    await render(<NoticeRow notice={notice} onPress={jest.fn()} />);
+    expect(screen.getByText('High priority')).toBeTruthy();
+    expect(screen.getByText('Expired')).toBeTruthy();
+  });
+
+  it('shows unread through the dot on a priority notice, and no dot once read', async () => {
+    const notice = { ...base!, priority: 'high' as const };
+    const view = await render(<NoticeRow notice={notice} onPress={jest.fn()} />);
+    expect(screen.getByTestId('unread-dot')).toBeTruthy();
+    view.unmount();
+    useReadStore.getState().markRead(TEST_USER, notice.id);
+    await render(<NoticeRow notice={notice} onPress={jest.fn()} />);
     expect(screen.queryByTestId('unread-dot')).toBeNull();
   });
 });

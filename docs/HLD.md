@@ -48,6 +48,7 @@ All decisions were confirmed with the product/engineering owner before drafting.
 | Images | **expo-image** | Built-in caching, `onLoad`/`onError`, placeholder, `contentFit`. | RN `<Image>` |
 | Toasts | **sonner-native** | Action buttons (Undo, Retry), accessible, Expo Go compatible. `<Toaster positionerStyle>` gives the 0 pt positioner height so Android exposes the action to TalkBack (CR-FIX-1). Toasts **fade** in/out instead of sliding, so their accessibility bounds match where they're drawn (F-8). | Custom toast |
 | Typeface | **Platform system font** (SF Pro on iOS, Roboto on Android); no `fontFamily` is set, weights only (400/500/600/700) | Native feel, nothing to load, follows OS text size, real semibold. Replaced Atkinson Hyperlegible (CR-001 §9) on the owner's request. | Atkinson Hyperlegible; Roboto on both platforms |
+| Bottom sheet (CR-002) | **`@gorhom/bottom-sheet`** 5.2 (peers: Reanimated 4, gesture-handler 3; `BottomSheetModalProvider` in `app/_layout.tsx`; Jest uses a small stand-in, `jest.bottom-sheet-mock.tsx`) | The three-dot "More actions" sheet needs swipe-down, tap-outside and safe-area handling on both platforms; the library is built on the Reanimated and gesture-handler already installed. It has no hardware-back handling, so the sheet registers `BackHandler` itself while open. | `@expo/ui` bottom sheet (SwiftUI/Compose, no Expo Go parity guarantee); a hand-rolled `Modal` |
 | Icons (CR-001) | **`@expo/vector-icons`** (Ionicons), decorative | Ships with Expo; one family, no extra native code. | expo-symbols (iOS-only); custom SVGs |
 | Motion (CR-001) | **Reanimated 4**: press 0.98/120 ms, first-screenful entrance, read transition 200 ms, chip 180 ms, skeleton pulse (also the shimmer over a loading detail image); ease-out only; off or instant under Reduce Motion (`useReducedMotion`) | Confirms actions without decorating; already installed. | Layout-animation defaults; haptics (deferred: README "With more time") |
 | Design tokens (CR-001) | **`src/shared/theme/tokens.ts`** is the single token file (colour, type, spacing, radius, shadow, motion) feeding `tailwind.config.ts`; `DESIGN.md` is the visual source of truth; an ESLint rule bans colour literals elsewhere. See [CR-001](../CR-001-visual-polish.md). | One place to change for real brand colours. | Per-screen colours |
@@ -402,14 +403,17 @@ isStale = hasData && lastFailureAt > lastSuccessAt
 | Stale | §7.4 rule | banner above list + Retry |
 | End of list | `!hasNextPage`, items > 0 | footer "You're all caught up · {total} notices" |
 
-**Header (CR-001):** fixed, not collapsing. A large "Notices" title, a one-line summary ("N unread" for the selected filter, or "You're all caught up"), a quiet "Mark all as read" text action, and Stats / Log out. The filter chips sit fixed below it (pills, the selected one filled teal, a quiet unread count inside, no red badge). Only the rows scroll.
+**Header (CR-002):** fixed, not collapsing. A large "Notices" title with a teal **unread badge** just to its right (total unread across all categories, `useUnreadCounts().all`; "99+" above 99; hidden at 0; label "11 unread notices"), and two icon buttons: **More actions** (three dots) and **Settings** (gear), 44 pt, labelled. The unread summary row is gone, so the filter chips sit directly below (pills on `surface-muted`, the selected one filled teal, a quiet unread count inside, no red badge). Only the rows scroll.
 
-**Row anatomy (CR-001):**
-- A white card on the warm background with no side border. The category label sits above the title.
-- Unread: a small teal dot and a bold title. Read: regular weight, muted title, no dot.
-- High priority: a "High priority" tag with an icon plus a faint card tint. **Emergency** rows (all high priority) use the danger colour for both; other high-priority rows use the amber accent. Never colour alone.
-- The title is truncated to 2 lines. The body preview is up to 2 lines and omitted when the body is empty.
-- The meta line is department · date, **relative up to 7 days** ("3 d ago"), then absolute ("Dec 18, 2026"). Expired rows get an "Expired" tag and muted treatment.
+- **More actions sheet** (`MoreActionsSheet`): a system-style bottom sheet (centred title, hairline, plain rows) with one action, **Mark all as read**, which uses `useMarkAllRead(category)` (the selected category, including pages not loaded). It is disabled with "Nothing unread in {category}" at 0 unread. Running it closes the sheet and the Undo toast shows. It closes by swiping down, tapping outside or the Android back button; it is announced to screen readers, instant under Reduce Motion, and screen-reader focus returns to the three-dot button when it closes.
+- **Settings** opens the Stats screen (`/stats`, title "Settings"). Log out is the last element on that page: a separate, full-width button below the Developer section (`signOut` only; read state and cache are kept).
+
+**Row anatomy (CR-002):**
+- Tiles sit on the white page and lift off it with a soft shadow; no border. Precedence: **expired** (grey tile; keeps the "Expired" tag and any priority tag), **high priority** (red tile, for every high-priority notice, emergency or not), unread (a very slight warm-green tint), read (white, a shade darker).
+- Unread: a small teal dot and a semibold title, on every tile colour, so it is never colour-only. Read: regular, muted title, no dot.
+- High priority: a red "High priority" tag with an icon. Never colour alone.
+- The category label sits above the title. The title is truncated to 2 lines. The body preview is up to 2 lines and omitted when the body is empty.
+- The meta line is department · date, **relative up to 7 days** ("3 d ago"), then absolute ("Dec 18, 2026").
 
 ### 9.2 Notice detail (T3)
 
@@ -459,7 +463,8 @@ Marking read: on first successful render with data, `markRead(userId, id)` runs 
 - Every touch target is at least 44×44 pt (`min-h-11 min-w-11`), and dynamic type is respected: no fixed heights on text containers.
 - Priority and read state are never conveyed by colour alone.
 - **Reduce Motion (CR-001):** press scale, entrance, read transition, chip highlight, skeleton pulse, toast enter/exit and the image fade are disabled or instant under the OS setting (`useReducedMotion`).
-- **Contrast (CR-001):** every text pair in `tokens.ts` is at least 4.5:1 (body on bg 14.0, muted on bg 5.6, white on primary 6.3, accent on its tint 5.2, danger on its tint 5.4). Checked by script; the list is in the CR-001 PR.
+- **Contrast (CR-001, CR-002):** every text pair in `tokens.ts` is at least 4.5:1 (text on a tile 12.2 to 13.8, muted on a tile 4.9 to 5.5, white on primary 6.3, danger on its tag 5.4, text on the neutral tag 10). The full table is in `DESIGN.md` and the CR-002 PR.
+- **Header, sheet and toast (CR-002):** icon buttons and the sheet action are 44 pt with labels; the badge label reads "N unread notices"; the sheet is announced, closes with the back gesture and returns focus to the three-dot button; the one-row Undo toast keeps its 44 pt action and its ~10 s duration with a screen reader.
 - **Toast actions (CR-FIX-1, F-8):** the toast positioner is given real height so Undo/Retry are in the Android accessibility tree, action toasts stay ~10 s while a screen reader is on, and toasts fade (no slide) so TalkBack's focus outline and explore-by-touch line up with the drawn button.
 
 **Performance**

@@ -8,10 +8,15 @@ import { Icon, type IconName } from './Icon';
 type Tone = 'neutral' | 'accent' | 'danger' | 'muted';
 
 const TONE_CLASS: Record<Tone, { container: string; text: string; icon: ColorToken }> = {
-  neutral: { container: 'bg-tag-muted', text: 'text-text', icon: 'text' },
-  accent: { container: 'bg-accent-soft', text: 'text-priority-text', icon: 'priorityText' },
-  danger: { container: 'bg-danger-soft', text: 'text-danger', icon: 'danger' },
-  muted: { container: 'bg-tag-muted', text: 'text-text', icon: 'text' },
+  neutral: { container: 'border-transparent bg-tag-muted', text: 'text-text', icon: 'text' },
+  accent: {
+    container: 'border-transparent bg-accent-soft',
+    text: 'text-priority-text',
+    icon: 'priorityText',
+  },
+  // A shade darker than the red tile, with a slight-red edge, so it reads as a badge.
+  danger: { container: 'border-emergency-edge bg-tag-danger', text: 'text-danger', icon: 'danger' },
+  muted: { container: 'border-transparent bg-tag-muted', text: 'text-text', icon: 'text' },
 };
 
 export interface TagProps {
@@ -31,7 +36,7 @@ export function Tag({ label, tone = 'neutral', icon, className }: TagProps) {
   return (
     <View
       className={[
-        'flex-row items-center gap-1 self-start rounded-full px-2.5 py-1',
+        'flex-row items-center gap-1 self-start rounded-full border px-2.5 py-1',
         styles.container,
         className ?? '',
       ]

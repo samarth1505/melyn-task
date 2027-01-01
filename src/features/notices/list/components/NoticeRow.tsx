@@ -40,9 +40,10 @@ export function noticeRowLabel(notice: Notice, isRead: boolean): string {
 
 /**
  * Tile tint and border for a row (CR-002). Precedence: expired wins (grey, dark-grey border),
- * then high priority (red tint, slight-red border), then unread (light teal) and read
- * (whiter, light-grey border). Unread is also the dot and the semibold title, so nothing
- * relies on colour alone.
+ * then an unread high-priority notice (red tint, slight-red border), then unread (light
+ * teal) and read (whiter, light-grey border). Once a high-priority notice has been read its
+ * tile goes back to the read look; the "High priority" tag stays. Unread is also the dot
+ * and the semibold title, so nothing relies on colour alone.
  */
 export function cardStateClass(state: {
   isExpired: boolean;
@@ -50,14 +51,14 @@ export function cardStateClass(state: {
   isUnread: boolean;
 }): string {
   if (state.isExpired) return 'bg-expired border-expired-edge';
-  if (state.isHigh) return 'bg-emergency border-emergency-edge';
+  if (state.isUnread && state.isHigh) return 'bg-emergency border-emergency-edge';
   return state.isUnread ? 'bg-unread border-unread-edge' : 'bg-card-read border-read-edge';
 }
 
 /**
  * One list row (CR §5.1). Subscribes to its own read flag, so marking one notice re-renders
- * one row. Every high-priority notice is a red tile with a red "High priority" tag and icon
- * (expired ones go grey but keep the tag); unread is a semibold title plus a teal dot on a
+ * one row. An unread high-priority notice is a red tile with a red "High priority" tag and icon
+ * (read ones go back to the read tile and expired ones go grey, both keep the tag); unread is a semibold title plus a teal dot on a
  * light-teal tile. Nothing relies on colour alone.
  */
 export const NoticeRow = memo(function NoticeRow({

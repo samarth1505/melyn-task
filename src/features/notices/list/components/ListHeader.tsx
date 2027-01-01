@@ -10,8 +10,8 @@ import { UnreadBadge } from './UnreadBadge';
 const TITLE_MAX_FONT_SCALE = 1.6;
 
 export interface ListHeaderProps {
-  /** Total unread across all categories (not the selected chip). */
-  totalUnread: number;
+  /** Unread in the selected category (the total while "All" is selected). */
+  unreadCount: number;
   onMoreActions: () => void;
   moreButtonRef?: Ref<View>;
 }
@@ -20,7 +20,7 @@ export interface ListHeaderProps {
  * Fixed in-screen header (the stock header is hidden on this screen): the large title with
  * the unread badge just to its right, and the More actions / Settings icon buttons.
  */
-export function ListHeader({ totalUnread, onMoreActions, moreButtonRef }: ListHeaderProps) {
+export function ListHeader({ unreadCount, onMoreActions, moreButtonRef }: ListHeaderProps) {
   return (
     <View className="flex-row items-center justify-between px-gutter pb-2 pt-2">
       <View className="shrink flex-row items-center gap-2">
@@ -32,7 +32,7 @@ export function ListHeader({ totalUnread, onMoreActions, moreButtonRef }: ListHe
         >
           Notices
         </AppText>
-        <UnreadBadge count={totalUnread} />
+        <UnreadBadge count={unreadCount} />
       </View>
       <HeaderActions onMoreActions={onMoreActions} moreButtonRef={moreButtonRef} />
     </View>

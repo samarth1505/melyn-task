@@ -3,17 +3,15 @@ import { createRef } from 'react';
 import { AccessibilityInfo, BackHandler } from 'react-native';
 
 import {
-  markAllDescription,
+  nothingUnreadText,
   MoreActionsSheet,
   type MoreActionsSheetHandle,
 } from '../MoreActionsSheet';
 
-describe('markAllDescription', () => {
-  it('explains the scope, or why the action is disabled', () => {
-    expect(markAllDescription('service', 12)).toBe('12 unread in Service');
-    expect(markAllDescription('all', 3)).toBe('3 unread in all notices');
-    expect(markAllDescription('event', 0)).toBe('Nothing unread in Event');
-    expect(markAllDescription('all', 0)).toBe('Nothing unread');
+describe('nothingUnreadText', () => {
+  it('names the category, or nothing for all', () => {
+    expect(nothingUnreadText('event')).toBe('Nothing unread in Event');
+    expect(nothingUnreadText('all')).toBe('Nothing unread');
   });
 });
 
@@ -41,7 +39,7 @@ describe('MoreActionsSheet', () => {
 
     await act(async () => ref.current?.present());
     expect(screen.getByText('More actions')).toBeTruthy();
-    expect(screen.getByText('5 unread in Service')).toBeTruthy();
+    expect(screen.queryByText(/unread in/)).toBeNull(); // no unread count in the sheet
     expect(announce).toHaveBeenCalledWith('More actions');
     announce.mockRestore();
   });

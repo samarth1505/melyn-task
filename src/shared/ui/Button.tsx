@@ -1,5 +1,7 @@
 import { View, type PressableProps } from 'react-native';
 
+import { shadows } from '@/shared/theme/tokens';
+
 import { AppText } from './AppText';
 import { PressableScale } from './PressableScale';
 
@@ -28,6 +30,8 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> 
   /** Accessible label; defaults to `title`. */
   accessibilityLabel?: string;
   className?: string;
+  /** Lift the button with the card shadow (Settings actions). */
+  shadow?: boolean;
 }
 
 /**
@@ -41,6 +45,7 @@ export function Button({
   disabled,
   accessibilityLabel,
   className,
+  shadow,
   ...rest
 }: ButtonProps) {
   return (
@@ -49,6 +54,7 @@ export function Button({
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
+      style={shadow ? shadows.card : undefined}
       className={[
         'min-h-touch items-center justify-center rounded-input px-5 py-2.5',
         CONTAINER_CLASS[variant],

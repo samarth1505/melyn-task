@@ -40,16 +40,9 @@ const SHEET_BACKGROUND = {
 const HANDLE_INDICATOR = { backgroundColor: colors.border, width: 36 } as const;
 const INSTANT = { duration: 0 } as const;
 
-function scopeLabel(category: CategoryFilter): string {
-  return category === 'all' ? 'all notices' : CATEGORY_LABELS[category];
-}
-
-/** The line under "Mark all as read": what it will do, or why it is disabled. */
-export function markAllDescription(category: CategoryFilter, unreadCount: number): string {
-  if (unreadCount === 0) {
-    return category === 'all' ? 'Nothing unread' : `Nothing unread in ${CATEGORY_LABELS[category]}`;
-  }
-  return `${unreadCount} unread in ${scopeLabel(category)}`;
+/** Why "Mark all as read" is disabled (the only time the sheet adds a line). */
+export function nothingUnreadText(category: CategoryFilter): string {
+  return category === 'all' ? 'Nothing unread' : `Nothing unread in ${CATEGORY_LABELS[category]}`;
 }
 
 function renderBackdrop(props: BottomSheetBackdropProps) {
@@ -99,7 +92,7 @@ export function MoreActionsSheet({
   }, [open]);
 
   const enabled = unreadCount > 0;
-  const description = markAllDescription(category, unreadCount);
+  const reason = nothingUnreadText(category);
 
   return (
     <BottomSheetModal
@@ -131,12 +124,15 @@ export function MoreActionsSheet({
         </AppText>
         <View className="h-px bg-border" />
         <View className="gap-3 px-gutter pt-4">
-          <AppText variant="meta" className="text-center">
-            {description}
-          </AppText>
+          {/* Only when it explains why the button is disabled; no unread count. */}
+          {enabled ? null : (
+            <AppText variant="meta" className="text-center">
+              {reason}
+            </AppText>
+          )}
           <Button
             title="Mark all as read"
-            accessibilityHint={description}
+            accessibilityHint={enabled ? undefined : reason}
             disabled={!enabled}
             onPress={onMarkAllRead}
           />

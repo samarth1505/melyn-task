@@ -87,20 +87,23 @@ describe('cardStateClass (CR-002 precedence)', () => {
   it('gives each state its own tile', () => {
     expect(cardStateClass({ ...none, isUnread: true })).toBe('bg-unread border-unread-edge');
     expect(cardStateClass(none)).toBe('bg-card-read border-read-edge');
-    expect(cardStateClass({ ...none, isHigh: true })).toBe('bg-emergency border-emergency-edge');
-    expect(cardStateClass({ ...none, isExpired: true })).toBe('bg-expired border-expired-edge');
-  });
-
-  it('applies expired > high priority > unread > read', () => {
-    expect(cardStateClass({ isExpired: true, isHigh: true, isUnread: true })).toBe(
-      'bg-expired border-expired-edge',
-    );
-    // Every high-priority notice is red (emergency or not), read or unread; unread then shows
-    // through the dot and the semibold title.
     expect(cardStateClass({ ...none, isHigh: true, isUnread: true })).toBe(
       'bg-emergency border-emergency-edge',
     );
-    expect(cardStateClass({ ...none, isHigh: true })).toBe('bg-emergency border-emergency-edge');
+    expect(cardStateClass({ ...none, isExpired: true })).toBe('bg-expired border-expired-edge');
+  });
+
+  it('applies expired > unread high priority > unread > read', () => {
+    expect(cardStateClass({ isExpired: true, isHigh: true, isUnread: true })).toBe(
+      'bg-expired border-expired-edge',
+    );
+    expect(cardStateClass({ ...none, isHigh: true, isUnread: true })).toBe(
+      'bg-emergency border-emergency-edge',
+    );
+  });
+
+  it('returns a read high-priority notice to the read tile', () => {
+    expect(cardStateClass({ ...none, isHigh: true })).toBe('bg-card-read border-read-edge');
   });
 });
 

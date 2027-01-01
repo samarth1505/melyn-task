@@ -86,6 +86,7 @@ export function StatsScreen() {
           <Button
             title="Reset metrics"
             variant="primary"
+            shadow
             onPress={() => useMetricsStore.getState().reset()}
             accessibilityHint="Clears the request, failure and latency counts"
           />
@@ -152,6 +153,7 @@ export function StatsScreen() {
           <Button
             title="Log out"
             variant="dangerSoft"
+            shadow
             onPress={() => useSessionStore.getState().signOut()}
           />
         </View>

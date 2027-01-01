@@ -8,7 +8,7 @@ import { formatBadgeCount } from '../lib/unread';
 const BADGE_MAX_FONT_SCALE = 1.6;
 
 export interface UnreadBadgeProps {
-  /** Total unread across all categories. */
+  /** Unread in the selected category (the total for "All"). */
   count: number;
 }
 

@@ -51,7 +51,7 @@ function Chip({ label, badge, count, isSelected, onPress }: ChipProps) {
       // Visually compact (36 pt); `hitSlop` keeps the 44 pt touch target.
       hitSlop={CHIP_HIT_SLOP}
       style={shadows.card}
-      className="min-h-9 flex-row items-center gap-1.5 rounded-full border border-primary bg-surface px-3.5 py-1 active:bg-surface-muted"
+      className="min-h-9 flex-row items-center gap-1.5 rounded-full border border-primary bg-surface px-3.5 py-1 active:bg-primary-soft"
     >
       <Animated.View
         pointerEvents="none"

@@ -59,16 +59,18 @@ export const colors = {
   /** Unread tile: a very light teal tint. Unread is also the dot and a semibold title. */
   unread: '#F1F7F1',
   /** Light teal border: unread tiles and the Settings cards. */
-  unreadEdge: '#B9D6D2',
+  unreadEdge: '#A5CBC5',
   /** Read tile: a whiter tint, and its light-grey border. */
   cardRead: '#F8F6F2',
-  readEdge: '#E3DFD8',
+  readEdge: '#D8D3CA',
   /** Expired tile: grey, with a dark-grey border. For every expired notice. */
   expired: '#E9E8E5',
-  expiredEdge: '#A8A5A0',
+  expiredEdge: '#9A9791',
   /** High-priority tile (every high-priority notice): 10% `danger` over white, slight-red border. */
   emergency: '#F8E9E8',
-  emergencyEdge: '#E6B3AD',
+  emergencyEdge: '#DDA29B',
+  /** "High priority" tag fill: a shade darker than the red tile so it reads as a badge (`danger` on it is 4.7:1). */
+  tagDanger: '#F3D3CF',
   /** Amber tag text: the detail screen's non-emergency priority tag. */
   priorityText: '#8A4205',
   /** Neutral and "Expired" tag fill (`text` on it is 10:1). */
@@ -130,14 +132,14 @@ export const radius = {
   full: 9999,
 } as const;
 
-/** A light lift for tiles and cards: soft and low, never a heavy or blurry shadow. */
+/** The lift for tiles, cards, chips and buttons: clearly visible, but soft (no glow). */
 export const shadows = {
   card: {
     shadowColor: colors.text,
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
+    shadowOpacity: 0.16,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 5,
   },
 } as const;
 

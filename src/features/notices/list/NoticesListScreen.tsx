@@ -116,7 +116,7 @@ export function NoticesListScreen() {
   return (
     <Screen padded={false} edges={['top', 'bottom']}>
       <ListHeader
-        totalUnread={counts.all}
+        unreadCount={unreadCount}
         onMoreActions={() => sheetRef.current?.present()}
         moreButtonRef={moreButtonRef}
       />

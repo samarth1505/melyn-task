@@ -151,7 +151,7 @@ describe('NoticesListScreen', () => {
     await waitFor(() => expect(screen.queryByText(/Showing saved notices/)).toBeNull());
   });
 
-  it('badge shows the total unread across categories whichever chip is selected, with no summary row', async () => {
+  it('badge follows the selected filter (the total on All), with no summary row', async () => {
     fakeApi.reset(makeNotices(5).map((n, i) => ({ ...n, category: i < 3 ? 'general' : 'event' })));
     await renderScreen();
     await screen.findByText('Notice 1');
@@ -160,7 +160,11 @@ describe('NoticesListScreen', () => {
     expect(screen.queryByText("You're all caught up")).toBeNull();
 
     fireEvent.press(screen.getByLabelText('Event, 2 unread'));
-    expect(screen.getByLabelText('5 unread notices')).toBeTruthy();
+    expect(await screen.findByLabelText('2 unread notices')).toBeTruthy();
+    expect(screen.queryByLabelText('5 unread notices')).toBeNull();
+
+    fireEvent.press(screen.getByLabelText('All, 5 unread'));
+    expect(await screen.findByLabelText('5 unread notices')).toBeTruthy();
   });
 
   it('marks all read from the More actions sheet, then disables it with an explanation', async () => {

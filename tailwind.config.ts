@@ -46,6 +46,7 @@ const config: Config = {
         'emergency-edge': colors.emergencyEdge,
         'priority-text': colors.priorityText,
         'tag-muted': colors.tagMuted,
+        'tag-danger': colors.tagDanger,
         'primary-pressed': colors.primaryPressed,
         'danger-pressed': colors.dangerPressed,
         'danger-soft-pressed': colors.dangerSoftPressed,

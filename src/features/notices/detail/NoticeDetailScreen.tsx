@@ -11,6 +11,7 @@ import { Button } from '@/shared/ui/Button';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Screen } from '@/shared/ui/Screen';
 import { Skeleton } from '@/shared/ui/Skeleton';
+import { PriorityBadge } from '@/shared/ui/PriorityBadge';
 import { Tag } from '@/shared/ui/Tag';
 import { formatDate } from '@/shared/utils/formatDate';
 
@@ -114,13 +115,9 @@ export function NoticeDetailScreen({ id }: { id: string }) {
               {notice.department} · {formatDate(notice.publishedAt)}
             </AppText>
             {isHigh ? (
-              <Tag
-                label="High priority"
-                tone={notice.category === 'emergency' ? 'danger' : 'accent'}
-                icon="alert-circle"
-              />
+              <PriorityBadge category={notice.category} expired={notice.isExpired} />
             ) : null}
-            {notice.isExpired ? <Tag label="Expired" tone="muted" /> : null}
+            {notice.isExpired ? <Tag label="Expired" tone="expired" icon="time-outline" /> : null}
             <Tag label={categoryLabel(notice.category)} tone="neutral" />
           </View>
 

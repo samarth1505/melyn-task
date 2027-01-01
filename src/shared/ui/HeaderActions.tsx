@@ -1,40 +1,36 @@
 import { useRouter } from 'expo-router';
+import type { Ref } from 'react';
 import { View } from 'react-native';
 
-import { useSessionStore } from '@/features/auth/state/sessionStore';
+import { HeaderButton } from './HeaderButton';
 
-import { AppText } from './AppText';
-import { PressableScale } from './PressableScale';
+export interface HeaderActionsProps {
+  /** Opens the "More actions" sheet. */
+  onMoreActions: () => void;
+  /** The three-dot button, so focus can return to it when the sheet closes. */
+  moreButtonRef?: Ref<View>;
+}
 
 /**
- * Compact header actions: a Stats link and Log out, as quiet teal text with 44pt targets.
- * Log out calls `signOut` only — read state and the query cache are kept (keyed per
- * user), so signing back in restores them.
+ * Notices header actions (CR-002 §3.1): "More actions" (three dots) then "Settings"
+ * (gear), as icon buttons with 44 pt targets. Settings opens the Stats screen (titled
+ * "Settings"); Log out lives at the end of that page.
  */
-export function HeaderActions() {
+export function HeaderActions({ onMoreActions, moreButtonRef }: HeaderActionsProps) {
   const router = useRouter();
   return (
-    <View className="flex-row items-center">
-      <PressableScale
-        accessibilityRole="button"
-        accessibilityLabel="Stats"
+    <View className="-mr-2 flex-row items-center">
+      <HeaderButton
+        ref={moreButtonRef}
+        icon="ellipsis-horizontal"
+        label="More actions"
+        onPress={onMoreActions}
+      />
+      <HeaderButton
+        icon="settings-outline"
+        label="Settings"
         onPress={() => router.push('/stats')}
-        className="min-h-touch min-w-touch items-center justify-center rounded-input px-2 active:bg-primary-soft"
-      >
-        <AppText variant="meta" className="text-primary font-semibold">
-          Stats
-        </AppText>
-      </PressableScale>
-      <PressableScale
-        accessibilityRole="button"
-        accessibilityLabel="Log out"
-        onPress={() => useSessionStore.getState().signOut()}
-        className="min-h-touch min-w-touch items-center justify-center rounded-input px-2 active:bg-primary-soft"
-      >
-        <AppText variant="meta" className="text-primary font-semibold">
-          Log out
-        </AppText>
-      </PressableScale>
+      />
     </View>
   );
 }

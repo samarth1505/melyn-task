@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Switch, View } from 'react-native';
 
+import { useSessionStore } from '@/features/auth/state/sessionStore';
 import { useDevSettingsStore, useFailuresEnabled } from '@/shared/config/devSettingsStore';
 import { colors, shadows } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/AppText';
@@ -70,7 +71,10 @@ export function StatsScreen() {
       <TestErrorThrower armed={throwTestError} />
       <ScrollView contentContainerClassName="gap-8 pb-8" showsVerticalScrollIndicator={false}>
         <View className="gap-3">
-          <View style={shadows.card} className="rounded-card bg-surface px-card-pad">
+          <View
+            style={shadows.card}
+            className="rounded-card border border-border bg-surface px-card-pad"
+          >
             <Metric label="Requests" value={String(requestCount)} />
             <Divider />
             <Metric label="Failure rate" value={`${Math.round(failureRate * 100)}%`} />
@@ -81,7 +85,8 @@ export function StatsScreen() {
           </View>
           <Button
             title="Reset metrics"
-            variant="secondary"
+            variant="primary"
+            shadow
             onPress={() => useMetricsStore.getState().reset()}
             accessibilityHint="Clears the request, failure and latency counts"
           />
@@ -102,7 +107,7 @@ export function StatsScreen() {
             accessibilityState={{ checked: failuresEnabled }}
             onPress={() => useDevSettingsStore.getState().setFailuresEnabled(!failuresEnabled)}
             style={shadows.card}
-            className="min-h-touch flex-row items-center justify-between gap-4 rounded-card bg-surface p-card-pad"
+            className="min-h-touch flex-row items-center justify-between gap-4 rounded-card border border-border bg-surface p-card-pad"
           >
             <View className="flex-1">
               <AppText variant="body" className="font-semibold">
@@ -133,13 +138,24 @@ export function StatsScreen() {
             onLongPress={() => setThrowTestError(true)}
             accessibilityLabel={`App version ${APP_VERSION}`}
             style={shadows.card}
-            className="min-h-touch justify-center gap-1 rounded-card bg-surface p-card-pad"
+            className="min-h-touch justify-center gap-1 rounded-card border border-border bg-surface p-card-pad"
           >
             <AppText variant="body" className="font-semibold">
               Version {APP_VERSION}
             </AppText>
             <AppText variant="meta">Long-press to trigger a test error.</AppText>
           </Pressable>
+        </View>
+
+        {/* Last on the page, apart from everything else so it can't be hit by accident while
+            scrolling. Same as before: `signOut` only; read state and the cache are kept. */}
+        <View className="border-t border-border pt-6">
+          <Button
+            title="Log out"
+            variant="dangerSoft"
+            shadow
+            onPress={() => useSessionStore.getState().signOut()}
+          />
         </View>
       </ScrollView>
     </Screen>

@@ -1,39 +1,40 @@
+import type { Ref } from 'react';
 import { View } from 'react-native';
 
-import type { CategoryFilter } from '@/features/notices/model/types';
 import { AppText } from '@/shared/ui/AppText';
 import { HeaderActions } from '@/shared/ui/HeaderActions';
 
-import { MarkAllReadButton } from './MarkAllReadButton';
+import { UnreadBadge } from './UnreadBadge';
+
+/** The title scales with the OS text size up to here, so it never splits mid-word. */
+const TITLE_MAX_FONT_SCALE = 1.6;
 
 export interface ListHeaderProps {
-  category: CategoryFilter;
+  /** Unread in the selected category (the total while "All" is selected). */
   unreadCount: number;
-  onMarkAllRead: () => void;
+  onMoreActions: () => void;
+  moreButtonRef?: Ref<View>;
 }
 
 /**
- * Fixed in-screen header (the stock header is hidden on this screen): a large title, a
- * one-line unread summary with a quiet "Mark all as read" beside it, and compact
- * Stats / Log out actions. The summary follows the selected category, like Mark all.
+ * Fixed in-screen header (the stock header is hidden on this screen): the large title with
+ * the unread badge just to its right, and the More actions / Settings icon buttons.
  */
-export function ListHeader({ category, unreadCount, onMarkAllRead }: ListHeaderProps) {
-  const summary = unreadCount === 0 ? "You're all caught up" : `${unreadCount} unread`;
+export function ListHeader({ unreadCount, onMoreActions, moreButtonRef }: ListHeaderProps) {
   return (
-    <View className="px-gutter pb-2 pt-2">
-      <View className="flex-row items-center justify-between">
-        <AppText variant="title" accessibilityRole="header">
+    <View className="flex-row items-center justify-between px-gutter pb-2 pt-2">
+      <View className="shrink flex-row items-center gap-2">
+        <AppText
+          variant="title"
+          accessibilityRole="header"
+          maxFontSizeMultiplier={TITLE_MAX_FONT_SCALE}
+          className="shrink"
+        >
           Notices
         </AppText>
-        <HeaderActions />
+        <UnreadBadge count={unreadCount} />
       </View>
-      {/* Wraps at the largest text sizes so the summary and the action never squeeze. */}
-      <View className="flex-row flex-wrap items-center justify-between">
-        <AppText variant="meta" className="shrink">
-          {summary}
-        </AppText>
-        <MarkAllReadButton category={category} unreadCount={unreadCount} onPress={onMarkAllRead} />
-      </View>
+      <HeaderActions onMoreActions={onMoreActions} moreButtonRef={moreButtonRef} />
     </View>
   );
 }

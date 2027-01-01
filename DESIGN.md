@@ -2,22 +2,28 @@
 name: Melyn Community Notices
 description: A calm, warm, trustworthy notice board where emergencies are the one loud exception.
 colors:
-  bg: "#FAF7F2"
+  bg: "#F7F8F6"
   surface: "#FFFFFF"
-  surface-muted: "#F1ECE4"
-  border: "#E7DFD3"
-  text: "#2B2622"
-  muted: "#6B6258"
-  primary: "#1E6B66"
+  surface-muted: "#EDF0EC"
+  border: "#E2E7E3"
+  text: "#202522"
+  muted: "#626A66"
+  primary: "#087C75"
+  primary-pressed: "#075E59"
   on-primary: "#FFFFFF"
-  accent: "#9A4A07"
-  danger: "#B42318"
+  primary-soft: "#E3F1EF"
+  danger: "#A93E35"
+  danger-soft: "#FFF0EE"
+  danger-badge: "#FADCD8"
   success: "#2F7D4F"
-  accent-soft: "#F3E9E1"
-  accent-wash: "#F7F1EB"
-  danger-soft: "#F6E5E3"
-  danger-wash: "#F9EDED"
-  primary-soft: "#E4EDED"
+  service: "#EDF6F5"
+  service-edge: "#D2E7E4"
+  service-pill: "#D9EDEA"
+  emergency: "#FFF0EE"
+  emergency-edge: "#F3C7C1"
+  expired: "#F2F0EC"
+  expired-label: "#E5E0D8"
+  expired-text: "#625E57"
 typography:
   title:
     fontFamily: "System (SF Pro on iOS, Roboto on Android)"
@@ -46,7 +52,7 @@ typography:
     fontWeight: 400
     lineHeight: "16px"
 rounded:
-  card: "16px"
+  card: "14px"
   input: "12px"
   full: "9999px"
 spacing:
@@ -60,81 +66,96 @@ components:
     textColor: "{colors.on-primary}"
     rounded: "{rounded.input}"
     height: "44px"
-  button-secondary:
-    backgroundColor: "{colors.surface-muted}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.input}"
-    height: "44px"
   chip:
-    backgroundColor: "{colors.surface-muted}"
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.text}"
     rounded: "{rounded.full}"
-    height: "44px"
   chip-selected:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
-  notice-card:
+  notice-card-general:
     backgroundColor: "{colors.surface}"
-    textColor: "{colors.text}"
     rounded: "{rounded.card}"
     padding: "16px"
+  notice-card-service:
+    backgroundColor: "{colors.service}"
   notice-card-emergency:
-    backgroundColor: "{colors.danger-wash}"
-  notice-card-priority:
-    backgroundColor: "{colors.accent-wash}"
-  tag-emergency:
-    backgroundColor: "{colors.danger-soft}"
+    backgroundColor: "{colors.emergency}"
+  notice-card-expired:
+    backgroundColor: "{colors.expired}"
+  badge-high-priority:
+    backgroundColor: "{colors.danger-badge}"
     textColor: "{colors.danger}"
-    rounded: "{rounded.full}"
-  tag-priority:
-    backgroundColor: "{colors.accent-soft}"
-    textColor: "{colors.accent}"
     rounded: "{rounded.full}"
 ---
 
 # Design System: Melyn Community Notices
 
-Source of truth for the look of the app (CR-001). It is implemented by `src/shared/theme/tokens.ts`, which feeds `tailwind.config.ts`. Change a value there, never in a screen.
+Source of truth for the look of the app (CR-001, CR-002, CR-003). It is implemented by `src/shared/theme/tokens.ts`, which feeds `tailwind.config.ts`. Change a value there, never in a screen.
 
 ## Overview
 **Creative North Star: "The Community Noticeboard"**
 
-A well-kept noticeboard in a community hall: warm paper, clear lettering, everything in its place, and one red card pinned where nobody can miss it. The app should feel calm, respectful and trustworthy. Warmth comes from colour, type and spacing only. There are no patterns, motifs or symbols borrowed from Indigenous art, and no illustrations.
-
-Emergency is the one exception to the calm. It alone may be saturated, so it stays the loudest thing on screen. High priority is a quieter second voice. Everything else recedes.
+A well-kept noticeboard: a quiet page, clear lettering, each notice a tidy card whose colour tells you its kind at a glance, and one red flag for anything urgent. Calm, respectful, trustworthy. Warmth comes from colour, type and spacing only. No Indigenous patterns, motifs or symbols, and no illustrations.
 
 **Key Characteristics:**
-- Warm off-white ground, white cards, deep river-teal actions.
-- One typeface: the platform system font (SF Pro on iOS, Roboto on Android), so the app feels native and follows the OS text-size settings.
-- Depth through tone plus one very soft shadow. No hairline-plus-shadow combos.
-- One marker set per row (tag plus tint). Never three signals at once.
-- Motion is short, ease-out and optional.
+- One teal (`primary`), one text colour, one page colour on every screen.
+- Cards are light: **unread** notices get the light teal-green tint, **read** ones are plain white, **emergency** keeps its red tint, **expired** is muted. A category pill (icon + label) is on every card. Colour is never the only signal.
+- **Expired wins** over the category tint: a muted surface and a compact "Expired" label.
+- One platform typeface (SF Pro / Roboto), weights only.
+- A very light lift (faint shadow), a 1 px border per card, no blur, glass, gradient or glow.
 
 ## Colors
-A warm neutral ground, one teal for action, one amber for priority, one red for emergency and errors.
+A calm page, one teal for action, a tint per category, one red for emergencies and priority.
 
 ### Primary
-- **Deep River Teal** (#1E6B66): buttons, selected chip, unread dot, links and text actions. White on it is 6.3:1.
-
-### Secondary
-- **Ochre Brown** (`accent`, #9A4A07): high-priority (non-emergency) tag and its soft tint, the stale banner.
-- **Signal Red** (`danger`, #B42318): emergency tag, error text, destructive buttons.
-- **Quiet Green** (`success`, #2F7D4F): positive confirmation only.
+- **Primary teal** (`primary`, #087C75): selected filter chip, unread dot, buttons, links. White on it is 5.1:1.
+- **Dark teal** (`primary-pressed`, #075E59): pressed states and stronger accent text (the category pill text). 7.2:1 on the page.
 
 ### Neutral
-- **Warm Paper** (`bg`, #FAF7F2): app background and solid headers.
-- **Card White** (`surface`, #FFFFFF): cards, inputs, stat rows.
-- **Warm Stone** (`surface-muted`, #F1ECE4): skeletons, chips at rest, secondary buttons, failed-image placeholder.
-- **Clay Line** (`border`, #E7DFD3): hairlines, used sparingly (inputs, dividers).
-- **Charcoal Brown** (`text`, #2B2622): primary text, 14:1 on `bg`.
-- **Weathered Brown** (`muted`, #6B6258): secondary text, read titles, meta, 5.6:1 on `bg`.
+- **Page** (`bg`, #F7F8F6); **Card** (`surface`, #FFFFFF); **Subtle border** (`border`, #E2E7E3); **Muted fill** (`surface-muted`, #EDF0EC: skeletons, secondary buttons, image placeholders).
+- **Main text** (`text`, #202522): 14.6:1 on the page. **Secondary text** (`muted`, #626A66): 5.2:1 on the page, at least 4.9:1 on every surface.
 
-Tints (`accent-soft` 12%, `accent-wash` 8%, `danger-soft` 12%, `danger-wash` 8%, `primary-soft` 12%) are solid colours precomputed over `surface`, so contrast can be checked.
+### Card tint (by state, then category)
+| Situation | Card | Border |
+|---|---|---|
+| Expired (any category) | `expired` #F2F0EC | `border` #E2E7E3 |
+| Emergency (read or unread) | `emergency` #FFF0EE | `emergency-edge` #F3C7C1 |
+| **Unread** event, service or general | light teal-green `service` #EDF6F5 | `service-edge` #D2E7E4 |
+| **Read** event, service or general | plain white `surface` #FFFFFF | `border` #E2E7E3 |
+
+The category is always shown by the pill (icon + label), so the tint never carries it.
+
+### Pills and badges (category icons are Ionicons outline)
+| Category | Pill fill (text) | Icon |
+|---|---|---|
+| Event | `service-pill` #D9EDEA, the same as Service (`primary-pressed`) | `calendar-outline` |
+| Service | `service-pill` #D9EDEA (`primary-pressed`) | `build-outline` |
+| Emergency | `danger-badge` #FADCD8 (`danger`) | `warning-outline` |
+| General | outline, `muted` text | `archive-outline` |
+| Any category on an expired card | outline, `expired-text` | the category's icon |
+
+### State
+- **Unread:** a small filled dot (label "Unread") and a bold title. The dot is **red (`danger`) on emergency notices only, grey (`expired-text`) on expired notices, teal (`primary`) on the rest** (high priority alone does not make it red). Read: regular weight, no dot.
+- **High priority:** a "High priority" badge (alert icon) on every high-priority notice in any category. It is the **neutral (general) badge** (`surface-muted`) on every non-emergency notice, **red** (`danger` on `danger-badge`, 4.8:1) on emergency notices, and **looks like the Expired label** (`expired-label` fill, `expired-text`) on any expired notice.
+- **Expired:** the `expired` surface, a compact label (clock icon + "Expired") in `expired-text` #625E57 on `expired-label` #E5E0D8. Secondary text on it is `expired-text`. **No teal text on the expired surface** (4.4:1).
+
+### Contrast (text pairs, all at least 4.5:1)
+| Pair | Ratio |
+|---|---|
+| `text` on page / white / service / emergency / expired | 14.6 / 15.6 / 14.2 / 14.0 / 13.7 |
+| `muted` on page / white / service / emergency / expired | 5.2 / 5.6 / 5.1 / 5.0 / 4.9 |
+| `primary-pressed` on the service pill (also Event's) | 6.3 |
+| `danger` on emergency tint / white / `danger-badge` | 5.5 / 6.1 / 4.8 |
+| `expired-text` on `expired-label` / `expired` | 4.9 / 5.7 |
+| `on-primary` on `primary` / `primary-pressed` | 5.1 / 7.6 |
+
+Card edges are faint on the page (about 1.2:1), so a card's meaning always comes from its category icon and label, the dot and weight, the Expired label and the High priority badge, never from colour.
 
 ### Named Rules
-**The One Loud Voice Rule.** Only emergency may use a saturated fill or strong colour. If two things on a screen are loud, one of them is wrong.
+**The Never Colour Alone Rule.** Category, unread, expired and priority are always also carried by an icon, a label, a dot or weight.
 
-**The Never Colour Alone Rule.** Priority, read, expired and emergency are always also carried by text, an icon, shape or weight.
+**The Expired Wins Rule.** An expired notice always gets the muted expired surface, whatever its category; it keeps its category pill and any priority badge (which takes the Expired-label colours), and its dot is grey.
 
 ## Typography
 The **platform system font** (SF Pro on iOS, Roboto on Android). No font family is set in the app, so there is nothing to load. Weights: 400, 500, 600, 700, and "semibold" is a real 600. Atkinson Hyperlegible (CR-001 §9) was replaced by the system font on the owner's request. Tight tracking only at the largest size. Everything respects dynamic type, so no fixed heights on text containers.
@@ -149,26 +170,25 @@ The **platform system font** (SF Pro on iOS, Roboto on Android). No font family 
 Detail body keeps a readable measure of about 65 characters.
 
 ## Layout
-4-pt grid. Screen gutters 20, 12 between cards, 16 inside a card. Touch targets are at least 44 pt. Portrait only, single column. The list header and chip row are fixed; only the rows scroll. Safe areas are respected on every screen.
+4-pt grid. Screen gutters 20, 12 between cards, 16 inside a card. Touch targets are at least 44 pt (filter chips are 36 pt tall with `hitSlop`). Portrait only, single column. The list header and chip row are fixed; only the rows scroll. Safe areas are respected on every screen.
 
 ## Elevation & Depth
-Tonal layering first: white card on warm ground. One shadow, `card`: offset 0/4, blur 16, 6% `text` colour, elevation 1. It is never paired with a border, and cards are never nested.
-
-### Named Rules
-**The No Glass Rule.** No blur, frosted glass, gradients, glow or gradient text, so iOS and Android look the same.
+A very light lift (`card`: offset 0/1, blur 6, 6% `text` colour, elevation 1) plus a 1 px border. No blur, glass, gradient or glow. Cards are never nested.
 
 ## Shapes
-Cards 16, inputs and buttons 12, chips and tags fully round. The detail image is an inset card: 20 pt gutters, a small gap under the header, and all four corners at 16 (the same radius as the list cards); its loading placeholder, failed state and skeleton share that shape. No side-tab accent borders.
+Cards 14, inputs and buttons 12, the bottom sheet 24 on top, chips, pills and badges fully round. The detail image is an inset card with the same radius as the list cards.
 
 ## Components
-- **Button.** Primary is filled teal, secondary sits on `surface-muted`, ghost is teal text. 44 pt minimum. Pressed: scale to 0.98 and a tone change (not opacity only).
-- **Chip.** Pill on `surface-muted`; selected is filled teal. The unread count is a quiet number inside the chip, hidden at 0, capped at "99+". No red badge.
-- **Notice card.** White, 16 radius, soft shadow. Category label (muted caption) above a 2-line title, then the preview, then department and date. Unread: Bold title and a small teal dot. Read: Regular muted title, no dot. Emergency: danger tag with an alert icon plus a faint danger tint. Other high priority: the same in `accent`. Expired: muted, with an "Expired" tag.
-- **Tag.** Small pill, text plus an optional icon.
-- **Stale banner.** A soft rounded `accent-soft` strip with an icon, one line and a small Retry.
-- **Empty and error states.** A calm icon, one line and one action. No illustrations.
-- **Skeleton.** Matches the card shape, on `surface-muted`, gentle slow shimmer that stops once content shows.
-- **Detail image.** Inset 2:1 card, all four corners at 16. While the image loads the box shimmers (the same skeleton pulse: slow, opacity only, no gradient sweep); the shimmer is removed when the image loads or fails and stays still under Reduce Motion. Failure: `surface-muted`, an image icon and "Image unavailable", same shape.
+- **Header.** "Notices" (Title), the unread badge (teal circle, white number: unread in the selected filter, "99+" above 99, hidden at 0), the three-dot "More actions" button and the gear "Settings" button (44 pt, labelled). No search.
+- **Filter chips.** White pill with a 1 px teal border; selected is filled `primary` with white text (dark teal while pressed). Horizontally scrollable with end padding, hidden indicators, labels never clipped. Count is a quiet number.
+- **Notice card.** 14 radius, 16 padding, category tint + border. Top row: the category pill (icon + label) and the High priority badge on the left; on the right the unread dot (red on emergency and high priority, teal otherwise) and/or the compact Expired label. Then the title (Body, bold while unread, 2 lines with an ellipsis), the summary (Meta, 2 lines), and the source · date line (Meta, secondary colour; wraps, never truncates).
+- **Tag / badge.** Small pill: text + optional icon. Tones: neutral, danger, expired.
+- **Pull to refresh.** The spinner is teal (`primary`).
+- **Button.** Primary filled teal, secondary on `surface-muted`, ghost teal text, `dangerSoft` very light red with red text and a slight-red border (Log out). 44 pt minimum. Pressed: scale to 0.98 and a tone change.
+- **Bottom sheet.** White, 24 px top corners, centred title, a hairline, then a full-width primary button; the disabled reason shows only at 0 unread.
+- **Stale banner / errors.** A soft rounded strip on the expired surface (stale) or `danger-soft` (errors), icon + one line + a small Retry.
+- **Skeleton.** Card-shaped on `surface-muted`, gentle slow shimmer that stops once content shows.
+- **Undo toast.** One compact row (`text` background, white message, text action).
 
 ## Motion
 Press scale to about 0.98 over 120 ms. First-screenful entrance (fade plus 8 pt rise, staggered), never on pagination or refresh. Read transition about 200 ms. Chip highlight and count 150–200 ms. Loading shimmer on skeletons and on the detail image (slow opacity pulse, stops when content shows). Toasts fade in and out (opacity only, no slide), so screen readers' focus outline stays on the drawn Undo/Retry button. Ease-out only, no bounce. All of it is off under OS Reduce Motion.
@@ -184,3 +204,4 @@ Press scale to about 0.98 over 120 ms. First-screenful entrance (fade plus 8 pt 
 - **Don't** use nested cards, side-tab borders, identical card grids, gradient text, glow, bounce easing or glass.
 - **Don't** add Indigenous motifs, illustrations or decorative imagery.
 - **Don't** show a red badge for unread; red means urgent.
+- **Don't** use teal text on the expired surface.

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { useSessionStore } from '@/features/auth/state/sessionStore';
 import { useDevSettingsStore } from '@/shared/config/devSettingsStore';
 import { ErrorFallback } from '@/shared/ui/ErrorFallback';
 
@@ -17,6 +18,20 @@ beforeEach(() => {
 });
 
 describe('StatsScreen', () => {
+  it('ends with a full-width Log out that only signs out', async () => {
+    useSessionStore.setState({
+      session: { userId: 'u1', phoneLast4: '0123', signedInAt: '2026-12-31T00:00:00Z' },
+    });
+    await render(<StatsScreen />);
+    const buttons = screen.getAllByRole('button');
+    // Last element on the page, below the Developer section.
+    expect(buttons[buttons.length - 1]).toBe(screen.getByRole('button', { name: 'Log out' }));
+    expect(screen.getByText('Developer')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Log out' }));
+    expect(useSessionStore.getState().session).toBeNull();
+  });
+
   it('shows live metrics and resets them', async () => {
     await render(<StatsScreen />);
     expect(screen.getByLabelText('Requests: 0')).toBeTruthy();

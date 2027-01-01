@@ -1,15 +1,19 @@
 import { View, type PressableProps } from 'react-native';
 
+import { shadows } from '@/shared/theme/tokens';
+
 import { AppText } from './AppText';
 import { PressableScale } from './PressableScale';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dangerSoft';
 
 const CONTAINER_CLASS: Record<Variant, string> = {
   primary: 'bg-primary active:bg-primary-pressed',
   secondary: 'bg-surface-muted active:bg-surface-muted-pressed',
   ghost: 'bg-transparent active:bg-primary-soft',
   danger: 'bg-danger active:bg-danger-pressed',
+  // A very light red with red text: a quiet warning (Log out), not an alarm.
+  dangerSoft: 'border border-emergency-edge bg-danger-soft active:bg-danger-soft-pressed',
 };
 
 const TEXT_CLASS: Record<Variant, string> = {
@@ -17,6 +21,7 @@ const TEXT_CLASS: Record<Variant, string> = {
   secondary: 'text-text',
   ghost: 'text-primary',
   danger: 'text-on-primary',
+  dangerSoft: 'text-danger',
 };
 
 export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
@@ -25,6 +30,8 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> 
   /** Accessible label; defaults to `title`. */
   accessibilityLabel?: string;
   className?: string;
+  /** Lift the button with the card shadow (Settings actions). */
+  shadow?: boolean;
 }
 
 /**
@@ -38,6 +45,7 @@ export function Button({
   disabled,
   accessibilityLabel,
   className,
+  shadow,
   ...rest
 }: ButtonProps) {
   return (
@@ -46,6 +54,7 @@ export function Button({
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
+      style={shadow ? shadows.card : undefined}
       className={[
         'min-h-touch items-center justify-center rounded-input px-5 py-2.5',
         CONTAINER_CLASS[variant],

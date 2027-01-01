@@ -24,3 +24,17 @@ jest.mock('react-native-reanimated', () =>
   // eslint-disable-next-line @typescript-eslint/no-require-imports -- jest.mock factory must use require.
   require('./jest.reanimated-mock'),
 );
+
+// Bottom sheet: a small stand-in that can be presented and dismissed (see the file).
+jest.mock('@gorhom/bottom-sheet', () =>
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- jest.mock factory must use require.
+  require('./jest.bottom-sheet-mock'),
+);
+
+// Safe-area hooks need a provider; the library ships a stub with zero insets.
+jest.mock(
+  'react-native-safe-area-context',
+  () =>
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- jest.mock factory must use require.
+    require('react-native-safe-area-context/jest/mock').default,
+);

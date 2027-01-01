@@ -1,5 +1,6 @@
 import '@/global.css';
 
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { useIsRestoring } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { Stack } from 'expo-router';
@@ -23,8 +24,8 @@ import { ErrorFallback } from '@/shared/ui/ErrorFallback';
 import { colors, fontWeight, motion, radius } from '@/shared/theme/tokens';
 
 /**
- * Toast styling from the tokens (CR §5.4): a charcoal card with light text, a light action
- * button and the system font (SF Pro / Roboto). `theme="light"` stops sonner following the OS dark theme.
+ * Toast styling from the tokens (CR §5.4, CR-002 §3.6): a compact charcoal row with light text,
+ * a text action on the right and the system font (SF Pro / Roboto). `theme="light"` stops sonner following the OS dark theme.
  */
 /** Toast enter/exit animations are switched off under OS Reduce Motion. */
 const NO_TOAST_ANIMATION = { enter: 'none', exit: 'none' } as const;
@@ -51,19 +52,40 @@ const TOASTER_PROPS = {
   // the positioner real height (touches still pass through: `pointerEvents: 'box-none'`)
   // puts the toast back in the tree.
   positionerStyle: { height: TOAST_AREA_HEIGHT },
+  // No success tick: the message says it, and the row stays short.
+  icons: { success: null },
   toastOptions: {
-    style: { backgroundColor: colors.text, borderRadius: radius.card, borderWidth: 0 },
-    titleStyle: { color: colors.onPrimary, fontWeight: fontWeight.semibold, fontSize: 16 },
+    // One compact row (CR-002 §3.6): message on the left, the action on the right.
+    style: {
+      backgroundColor: colors.text,
+      borderRadius: radius.card,
+      borderWidth: 0,
+      paddingVertical: 4,
+      paddingLeft: 16,
+      paddingRight: 8,
+    },
+    textContainerStyle: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    buttonsStyle: { marginTop: 0 },
+    titleStyle: {
+      flex: 1,
+      color: colors.onPrimary,
+      fontWeight: fontWeight.semibold,
+      fontSize: 16,
+    },
     descriptionStyle: { color: colors.surfaceMuted, fontWeight: fontWeight.regular },
+    // A text action with a 44 pt target; the drawn bounds are the touch bounds.
     actionButtonStyle: {
-      backgroundColor: colors.surface,
+      backgroundColor: 'transparent',
+      borderWidth: 0,
       borderRadius: radius.input,
       minHeight: 44,
       minWidth: 44,
       justifyContent: 'center',
-      paddingHorizontal: 16,
+      alignSelf: 'center',
+      paddingHorizontal: 12,
+      paddingVertical: 0,
     },
-    actionButtonTextStyle: { color: colors.text, fontWeight: fontWeight.semibold, fontSize: 14 },
+    actionButtonTextStyle: { color: colors.onPrimary, fontWeight: fontWeight.bold, fontSize: 15 },
   },
 } as const;
 
@@ -86,7 +108,9 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
-          <RootNavigator />
+          <BottomSheetModalProvider>
+            <RootNavigator />
+          </BottomSheetModalProvider>
           <Toaster
             {...TOASTER_PROPS}
             animation={reduceMotion ? NO_TOAST_ANIMATION : FADE_TOAST_ANIMATION}
@@ -135,7 +159,7 @@ function RootNavigator() {
           name="notice/[id]"
           options={{ title: '', headerBackVisible: false, headerLeft: () => <BackButton /> }}
         />
-        <Stack.Screen name="stats" options={{ title: 'Stats', presentation: 'modal' }} />
+        <Stack.Screen name="stats" options={{ title: 'Settings', presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" options={{ headerShown: false }} />

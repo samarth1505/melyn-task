@@ -11,7 +11,7 @@ const INPUT_CLASS =
   'min-h-touch rounded-input border bg-surface px-4 py-3 font-regular text-body text-text';
 
 /** Border tone for an input: danger while it has an inline error. */
-const inputBorder = (hasError: boolean) => (hasError ? 'border-danger' : 'border-border');
+const inputBorder = (hasError: boolean) => (hasError ? 'border-danger' : 'border-primary');
 
 /**
  * Inline error: icon + text, announced on both platforms (`alert` role for VoiceOver, live
@@ -65,7 +65,7 @@ export function LoginScreen() {
                 Community Notices
               </AppText>
             </View>
-            <AppText variant="meta" className="mt-2">
+            <AppText variant="meta" className="mt-2 text-text">
               {flow.step === 'phone'
                 ? 'Sign in with your phone number to see notices from your community.'
                 : `Enter the 6-digit code we sent to ${flow.phoneMask || 'your phone'}.`}
@@ -75,7 +75,7 @@ export function LoginScreen() {
           {flow.step === 'phone' ? (
             <View className="gap-3">
               <View className="flex-row items-stretch gap-2">
-                <View className="min-h-touch justify-center rounded-input bg-surface-muted px-4">
+                <View className="min-h-touch justify-center rounded-input border border-primary bg-surface px-4">
                   <AppText variant="body">+1</AppText>
                 </View>
                 <TextInput
@@ -140,7 +140,7 @@ export function LoginScreen() {
             </View>
           )}
 
-          <View className="flex-row items-center gap-2 rounded-input bg-surface-muted px-4 py-3">
+          <View className="flex-row items-center gap-2 rounded-input border border-primary bg-service px-4 py-3">
             <Icon name="information-circle-outline" size={18} color="muted" />
             <AppText variant="meta" className="flex-1">
               MOCK: use code 123456

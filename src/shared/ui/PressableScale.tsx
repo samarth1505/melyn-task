@@ -1,4 +1,5 @@
-import { Pressable, type PressableProps, type ViewStyle } from 'react-native';
+import type { Ref } from 'react';
+import { Pressable, type PressableProps, type View, type ViewStyle } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -15,6 +16,8 @@ const EASE_OUT = Easing.bezier(...motion.easeOut);
 
 export interface PressableScaleProps extends Omit<PressableProps, 'style'> {
   className?: string;
+  /** Host view, e.g. to move screen-reader focus back to this button. */
+  ref?: Ref<View>;
   /** Static styles only (e.g. a shadow); the scale is layered on top. */
   style?: ViewStyle;
 }
@@ -24,7 +27,13 @@ export interface PressableScaleProps extends Omit<PressableProps, 'style'> {
  * ease-out. The scale is skipped entirely under OS Reduce Motion; callers still get a
  * tone change through `active:` classes.
  */
-export function PressableScale({ onPressIn, onPressOut, style, ...rest }: PressableScaleProps) {
+export function PressableScale({
+  onPressIn,
+  onPressOut,
+  style,
+  ref,
+  ...rest
+}: PressableScaleProps) {
   const reduceMotion = useReducedMotion();
   const scale = useSharedValue(1);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -37,6 +46,8 @@ export function PressableScale({ onPressIn, onPressOut, style, ...rest }: Pressa
 
   return (
     <AnimatedPressable
+      // Reanimated types the animated Pressable's ref as its own wrapper; at runtime it is the host view.
+      ref={ref as never}
       onPressIn={(e) => {
         animateTo(motion.pressScale);
         onPressIn?.(e);

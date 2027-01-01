@@ -27,8 +27,9 @@ export function ListHeader({ category, unreadCount, onMarkAllRead }: ListHeaderP
         </AppText>
         <HeaderActions />
       </View>
-      <View className="flex-row items-center justify-between">
-        <AppText variant="meta" className="flex-1">
+      {/* Wraps at the largest text sizes so the summary and the action never squeeze. */}
+      <View className="flex-row flex-wrap items-center justify-between">
+        <AppText variant="meta" className="shrink">
           {summary}
         </AppText>
         <MarkAllReadButton category={category} unreadCount={unreadCount} onPress={onMarkAllRead} />

@@ -46,7 +46,11 @@ All decisions were confirmed with the product/engineering owner before drafting.
 | List | **FlashList v2** | Recycling list with no size estimates on the New Architecture; Expo Go supported. Meets the PRD's virtualisation intent ("FlatList"). | FlatList |
 | Styling | **NativeWind** (Tailwind) + typed tokens in `tailwind.config` | Fast, consistent utility styling; tokens give one source of truth for colours and spacing. | StyleSheet + tokens; Tamagui |
 | Images | **expo-image** | Built-in caching, `onLoad`/`onError`, placeholder, `contentFit`. | RN `<Image>` |
-| Toasts | **sonner-native** | Action buttons (Undo, Retry), accessible, Expo Go compatible. | Custom toast |
+| Toasts | **sonner-native** | Action buttons (Undo, Retry), accessible, Expo Go compatible. `<Toaster positionerStyle>` gives the 0 pt positioner height so Android exposes the action to TalkBack (CR-FIX-1). | Custom toast |
+| Typeface (CR-001) | **Atkinson Hyperlegible** via `@expo-google-fonts/atkinson-hyperlegible` (`useFonts` in the splash gate), system font fallback | Designed for low-vision legibility; suits a wide range of ages and eyesight. Regular and Bold only, so "semibold" renders Bold. | Inter; system font only |
+| Icons (CR-001) | **`@expo/vector-icons`** (Ionicons), decorative | Ships with Expo; one family, no extra native code. | expo-symbols (iOS-only); custom SVGs |
+| Motion (CR-001) | **Reanimated 4**: press 0.98/120 ms, first-screenful entrance, read transition 200 ms, chip 180 ms, skeleton pulse; ease-out only; off or instant under Reduce Motion (`useReducedMotion`) | Confirms actions without decorating; already installed. | Layout-animation defaults; haptics (deferred: README "With more time") |
+| Design tokens (CR-001) | **`src/shared/theme/tokens.ts`** is the single token file (colour, type, spacing, radius, shadow, motion) feeding `tailwind.config.ts`; `DESIGN.md` is the visual source of truth; an ESLint rule bans colour literals elsewhere. See [CR-001](../CR-001-visual-polish.md). | One place to change for real brand colours. | Per-screen colours |
 | Folder layout | **Feature folders with layers inside**; thin route files | Extras are isolated features; each parallel task owns a folder. | Top-level layer folders |
 | Pagination | **Opaque keyset cursor** | Stable under ties and data changes; closer to a real API. | Page numbers |
 | Offline cache | **Per filter** (one persisted query per category) | Switching filters offline still shows saved data for any filter loaded before. | Single cache; "All"-only + local filter |
@@ -451,6 +455,9 @@ Marking read: on first successful render with data, `markRead(userId, id)` runs 
 - Filter chips have `accessibilityState={{ selected }}` and a label with the unread count.
 - Every touch target is at least 44×44 pt (`min-h-11 min-w-11`), and dynamic type is respected: no fixed heights on text containers.
 - Priority and read state are never conveyed by colour alone.
+- **Reduce Motion (CR-001):** press scale, entrance, read transition, chip highlight, skeleton pulse, toast enter/exit and the image fade are disabled or instant under the OS setting (`useReducedMotion`).
+- **Contrast (CR-001):** every text pair in `tokens.ts` is at least 4.5:1 (body on bg 14.0, muted on bg 5.6, white on primary 6.3, accent on its tint 5.2, danger on its tint 5.4). Checked by script; the list is in the CR-001 PR.
+- **Toast actions (CR-FIX-1):** the toast positioner is given real height so Undo/Retry are in the Android accessibility tree, and action toasts stay ~10 s while a screen reader is on.
 
 **Performance**
 - FlashList v2 with memoised `NoticeRow` (`React.memo`) and a stable `keyExtractor`/`renderItem`.

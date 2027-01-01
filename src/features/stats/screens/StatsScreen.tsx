@@ -123,7 +123,7 @@ export function StatsScreen() {
             >
               <Switch
                 value={failuresEnabled}
-                trackColor={{ false: colors.surfaceMuted, true: colors.primary }}
+                trackColor={{ false: colors.muted, true: colors.primary }}
                 thumbColor={colors.surface}
               />
             </View>

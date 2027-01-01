@@ -97,17 +97,14 @@ export const NoticeRow = memo(function NoticeRow({
     isUnread: !shownRead,
   });
 
-  // `muted` is only 2.9:1 on the grey expired tile, so secondary text uses `text` there (7.1:1).
-  const secondary = notice.isExpired ? 'text-text' : '';
+  // All text on a tile is black (user decision), so it reads on every tint, including the grey
+  // expired tile. Hierarchy comes from size and weight.
+  const tileText = 'text-black';
   const titleRegular = shownRead || notice.isExpired;
   const title = (
     <AppText
       numberOfLines={2}
-      className={
-        titleRegular
-          ? `${notice.isExpired ? 'text-text' : 'text-muted'} font-normal`
-          : 'text-text font-semibold'
-      }
+      className={titleRegular ? 'text-black font-normal' : 'text-black font-semibold'}
     >
       {notice.title}
     </AppText>
@@ -123,7 +120,7 @@ export const NoticeRow = memo(function NoticeRow({
         className={`mx-gutter mb-card-gap min-h-touch gap-1 rounded-card border p-card-pad ${cardClass}`}
       >
         <View className="flex-row items-center justify-between gap-2">
-          <AppText variant="caption" className={secondary}>
+          <AppText variant="caption" className={tileText}>
             {categoryLabel(notice.category)}
           </AppText>
           {!shownRead || easing ? (
@@ -139,12 +136,12 @@ export const NoticeRow = memo(function NoticeRow({
           // so a settled row has a single title.
           <View>
             <Animated.View style={boldStyle}>
-              <AppText numberOfLines={2} className="text-text font-semibold">
+              <AppText numberOfLines={2} className="text-black font-semibold">
                 {notice.title}
               </AppText>
             </Animated.View>
             <Animated.View style={regularStyle} className="absolute inset-x-0 top-0">
-              <AppText numberOfLines={2} className="text-muted font-normal">
+              <AppText numberOfLines={2} className="text-black font-normal">
                 {notice.title}
               </AppText>
             </Animated.View>
@@ -153,11 +150,11 @@ export const NoticeRow = memo(function NoticeRow({
           title
         )}
         {hasPreview ? (
-          <AppText variant="meta" numberOfLines={2} className={secondary}>
+          <AppText variant="meta" numberOfLines={2} className={tileText}>
             {notice.body}
           </AppText>
         ) : null}
-        <AppText variant="caption" className={secondary}>
+        <AppText variant="caption" className={tileText}>
           {`${notice.department} · ${formatNoticeDate(notice.publishedAt)}`}
         </AppText>
         {isHigh || notice.isExpired ? (

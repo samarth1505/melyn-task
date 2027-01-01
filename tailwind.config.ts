@@ -47,6 +47,7 @@ const config: Config = {
         'priority-text': colors.priorityText,
         'tag-muted': colors.tagMuted,
         'tag-danger': colors.tagDanger,
+        black: colors.black,
         'primary-pressed': colors.primaryPressed,
         'danger-pressed': colors.dangerPressed,
         'danger-soft-pressed': colors.dangerSoftPressed,

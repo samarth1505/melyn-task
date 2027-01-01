@@ -52,25 +52,27 @@ export const colors = {
 
   /**
    * Notice tiles (CR-002, revised after review): a white page, and every tile is a tint plus a
-   * 1 px border of its own family and a soft shadow. Precedence: expired (grey, dark-grey
+   * 1 px border that is a darker shade of its own fill and a soft shadow. Precedence: expired (grey, dark-grey
    * border), high priority (red tint, slight-red border), unread (light teal tint and border,
    * plus the teal dot), read (whiter tint, light-grey border).
    */
   /** Unread tile: a very light teal tint. Unread is also the dot and a semibold title. */
   unread: '#F1F7F1',
   /** Light teal border: unread tiles and the Settings cards. */
-  unreadEdge: '#A5CBC5',
+  unreadEdge: '#BDD9BD',
   /** Read tile: a whiter tint, and its light-grey border. */
-  cardRead: '#E6E6E6',
-  readEdge: '#D8D3CA',
+  cardRead: '#F2F2F2',
+  readEdge: '#C9C9C9',
   /** Expired tile: grey, with a dark-grey border. For every expired notice. */
   expired: '#B3B3B3',
-  expiredEdge: '#9A9791',
+  expiredEdge: '#8A8A8A',
   /** High-priority tile (every high-priority notice): 10% `danger` over white, slight-red border. */
   emergency: '#F8E9E8',
-  emergencyEdge: '#DDA29B',
+  emergencyEdge: '#E5ADA9',
   /** "High priority" tag fill: a shade darker than the red tile so it reads as a badge (`danger` on it is 4.7:1). */
   tagDanger: '#F3D3CF',
+  /** Text on notice tiles: black, whatever the tile. */
+  black: '#000000',
   /** Amber tag text: the detail screen's non-emergency priority tag. */
   priorityText: '#8A4205',
   /** Neutral and "Expired" tag fill (`text` on it is 10:1). */

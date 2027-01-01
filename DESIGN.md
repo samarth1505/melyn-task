@@ -19,16 +19,17 @@ colors:
   danger-wash: "#F9EDED"
   primary-soft: "#E4EDED"
   unread: "#F1F7F1"
-  unread-edge: "#A5CBC5"
-  card-read: "#E6E6E6"
-  read-edge: "#D8D3CA"
+  unread-edge: "#BDD9BD"
+  card-read: "#F2F2F2"
+  read-edge: "#C9C9C9"
   expired: "#B3B3B3"
-  expired-edge: "#9A9791"
+  expired-edge: "#8A8A8A"
   priority-text: "#8A4205"
   emergency: "#F8E9E8"
-  emergency-edge: "#DDA29B"
+  emergency-edge: "#E5ADA9"
   tag-muted: "#DEDAD3"
   tag-danger: "#F3D3CF"
+  black: "#000000"
 typography:
   title:
     fontFamily: "System (SF Pro on iOS, Roboto on Android)"
@@ -141,14 +142,16 @@ A white ground, one teal for action, one red for high priority and errors. Amber
 - **Weathered Brown** (`muted`, #6B6258): secondary text, read titles, meta, 5.3:1 on `bg`.
 
 ### Notice tile states (CR-002)
-Tiles sit on the white page with a tint, a 1 px border of the same family and a soft shadow. Precedence: **expired**, unread high priority, unread, read. Every **unread** high-priority notice is red (emergency or not). Once it has been read its tile goes back to the read look and only the red "High priority" tag stays. Expired is always grey, even for a priority notice, which keeps its red tag. Unread is a very light teal tint and border with the teal dot and a semibold title; an unread priority tile stays red and shows unread through the dot and weight.
+Tiles sit on the white page with a tint, a 1 px border (a darker shade of its fill) and a soft shadow. Precedence: **expired**, unread high priority, unread, read. Every **unread** high-priority notice is red (emergency or not). Once it has been read its tile goes back to the read look and only the red "High priority" tag stays. Expired is always grey, even for a priority notice, which keeps its red tag. Unread is a very light green tint with a darker-green border, the the teal dot and a semibold title; an unread priority tile stays red and shows unread through the dot and weight.
 
-| State | Fill | Border | Text on it (`text` / `muted`) |
-|---|---|---|---|
-| Expired | `expired` #B3B3B3 | `expired-edge` #9A9791 (dark grey) | 7.1 / n/a (`text` is used for secondary text on it) |
-| Unread high priority | `emergency` #F8E9E8 (10% `danger` over white) | `emergency-edge` #DDA29B | 12.7 / 5.1 |
-| Unread | `unread` #F1F7F1 | `unread-edge` #A5CBC5 (light teal) | 13.8 / 5.5 |
-| Read | `card-read` #E6E6E6 | `read-edge` #D8D3CA (light grey) | 12.0 / 4.8 |
+| State | Fill | Border (a darker shade of the fill) |
+|---|---|---|
+| Expired | `expired` #B3B3B3 | `expired-edge` #8A8A8A |
+| Unread high priority | `emergency` #F8E9E8 (10% `danger` over white) | `emergency-edge` #E5ADA9 |
+| Unread | `unread` #F1F7F1 | `unread-edge` #BDD9BD |
+| Read | `card-read` #F2F2F2 | `read-edge` #C9C9C9 |
+
+All text on a tile (category, title, preview, meta) is `black` #000000 (10.6:1 on the darkest tile, the grey expired one); hierarchy comes from size and weight. The priority and Expired tags keep their own colours.
 
 The Settings cards use the light-teal `unread-edge` border. Tags: the "High priority" badge is `danger` on `tag-danger` #F3D3CF (4.7, a shade darker than the tile) with a `emergency-edge` border; `danger` on `danger-soft` 5.4 for banners, `text` on `tag-muted` #DEDAD3 (neutral and "Expired") 10+. The amber `accent` tag tone (`priority-text` #8A4205 on `accent-soft` 6.1) remains only on the detail screen. `primary` on a tile is at least 5.1.
 

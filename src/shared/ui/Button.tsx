@@ -1,14 +1,15 @@
-import { Pressable, type PressableProps, View } from 'react-native';
+import { View, type PressableProps } from 'react-native';
 
 import { AppText } from './AppText';
+import { PressableScale } from './PressableScale';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 const CONTAINER_CLASS: Record<Variant, string> = {
-  primary: 'bg-primary',
-  secondary: 'bg-surface border border-border',
-  ghost: 'bg-transparent',
-  danger: 'bg-danger',
+  primary: 'bg-primary active:bg-primary-pressed',
+  secondary: 'bg-surface-muted active:bg-surface-muted-pressed',
+  ghost: 'bg-transparent active:bg-primary-soft',
+  danger: 'bg-danger active:bg-danger-pressed',
 };
 
 const TEXT_CLASS: Record<Variant, string> = {
@@ -28,7 +29,8 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> 
 
 /**
  * Primary action button. Meets the 44pt minimum touch target, exposes
- * `accessibilityRole="button"`, and dims when disabled/pressed.
+ * `accessibilityRole="button"`, and gives press feedback with a slight scale and a tone
+ * change (not opacity alone).
  */
 export function Button({
   title,
@@ -39,13 +41,13 @@ export function Button({
   ...rest
 }: ButtonProps) {
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       className={[
-        'min-h-touch items-center justify-center rounded-md px-4 py-2.5 active:opacity-70',
+        'min-h-touch items-center justify-center rounded-input px-5 py-2.5',
         CONTAINER_CLASS[variant],
         disabled ? 'opacity-40' : '',
         className ?? '',
@@ -55,8 +57,8 @@ export function Button({
       {...rest}
     >
       <View className="flex-row items-center justify-center">
-        <AppText className={`text-base font-semibold ${TEXT_CLASS[variant]}`}>{title}</AppText>
+        <AppText className={`font-semibold ${TEXT_CLASS[variant]}`}>{title}</AppText>
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }

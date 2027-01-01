@@ -13,7 +13,7 @@ export function Skeleton({ className, ...rest }: SkeletonProps) {
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      className={['rounded-md bg-surface', className ?? ''].filter(Boolean).join(' ')}
+      className={['rounded-md bg-surface-muted', className ?? ''].filter(Boolean).join(' ')}
       {...rest}
     />
   );

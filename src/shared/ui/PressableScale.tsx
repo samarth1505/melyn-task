@@ -1,0 +1,50 @@
+import { Pressable, type PressableProps } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+
+import { motion } from '@/shared/theme/tokens';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+const EASE_OUT = Easing.bezier(...motion.easeOut);
+
+export interface PressableScaleProps extends Omit<PressableProps, 'style'> {
+  className?: string;
+}
+
+/**
+ * Pressable with the shared press feedback (CR §5.5): scale to ~0.98 over ~120 ms,
+ * ease-out. The scale is skipped entirely under OS Reduce Motion; callers still get a
+ * tone change through `active:` classes.
+ */
+export function PressableScale({ onPressIn, onPressOut, ...rest }: PressableScaleProps) {
+  const reduceMotion = useReducedMotion();
+  const scale = useSharedValue(1);
+  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+
+  const animateTo = (value: number) => {
+    if (reduceMotion) return;
+    // `.set()` (not `.value =`) keeps the React Compiler's immutability lint happy.
+    scale.set(withTiming(value, { duration: motion.press, easing: EASE_OUT }));
+  };
+
+  return (
+    <AnimatedPressable
+      onPressIn={(e) => {
+        animateTo(motion.pressScale);
+        onPressIn?.(e);
+      }}
+      onPressOut={(e) => {
+        animateTo(1);
+        onPressOut?.(e);
+      }}
+      style={animatedStyle}
+      {...rest}
+    />
+  );
+}

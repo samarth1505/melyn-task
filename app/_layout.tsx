@@ -23,7 +23,29 @@ import { initApiLogging } from '@/shared/logger/logger';
 import { persistOptions } from '@/shared/query/persister';
 import { queryClient } from '@/shared/query/queryClient';
 import { ErrorFallback } from '@/shared/ui/ErrorFallback';
-import { colors, fontFamily } from '@/shared/theme/tokens';
+import { colors, fontFamily, radius } from '@/shared/theme/tokens';
+
+/**
+ * Toast styling from the tokens (CR §5.4): a charcoal card with light text, a light action
+ * button and Atkinson type. `theme="light"` stops sonner following the OS dark theme.
+ */
+const TOASTER_PROPS = {
+  theme: 'light',
+  toastOptions: {
+    style: { backgroundColor: colors.text, borderRadius: radius.card, borderWidth: 0 },
+    titleStyle: { color: colors.onPrimary, fontFamily: fontFamily.bold, fontSize: 16 },
+    descriptionStyle: { color: colors.surfaceMuted, fontFamily: fontFamily.regular },
+    actionButtonStyle: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.input,
+      minHeight: 44,
+      minWidth: 44,
+      justifyContent: 'center',
+      paddingHorizontal: 16,
+    },
+    actionButtonTextStyle: { color: colors.text, fontFamily: fontFamily.bold, fontSize: 14 },
+  },
+} as const;
 
 // Keep the splash screen up until all persisted state has rehydrated (see RootNavigator).
 void SplashScreen.preventAutoHideAsync();
@@ -44,7 +66,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
           <RootNavigator />
-          <Toaster />
+          <Toaster {...TOASTER_PROPS} />
         </PersistQueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

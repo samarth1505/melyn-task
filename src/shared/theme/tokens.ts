@@ -49,6 +49,11 @@ export const colors = {
   dangerWash: '#F9EDED',
   /** 12% primary: quiet teal highlights. */
   primarySoft: '#E4EDED',
+
+  /** Pressed tones (slightly deeper than the resting colour). */
+  primaryPressed: '#17534F',
+  dangerPressed: '#8E1C12',
+  surfaceMutedPressed: '#E6DFD3',
 } as const;
 
 /** Spacing (pt) on a 4-pt grid. Tailwind's default scale (1 = 4pt) covers the rest. */

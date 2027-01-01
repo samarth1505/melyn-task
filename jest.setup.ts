@@ -18,3 +18,9 @@ jest.mock('expo-secure-store', () => {
     }),
   };
 });
+
+// Reanimated's worklets runtime isn't available under Jest: use a small stub (see the file).
+jest.mock('react-native-reanimated', () =>
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- jest.mock factory must use require.
+  require('./jest.reanimated-mock'),
+);

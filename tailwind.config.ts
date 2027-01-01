@@ -36,6 +36,9 @@ const config: Config = {
         'danger-soft': colors.dangerSoft,
         'danger-wash': colors.dangerWash,
         'primary-soft': colors.primarySoft,
+        'primary-pressed': colors.primaryPressed,
+        'danger-pressed': colors.dangerPressed,
+        'surface-muted-pressed': colors.surfaceMutedPressed,
       },
       // Semantic type scale (CR §4): text-caption / meta / body / heading / title.
       fontSize: Object.fromEntries(

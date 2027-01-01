@@ -109,7 +109,7 @@ The dataset contains awkward records on purpose. How the app handles each one (a
 - **Accessibility:** 44 pt touch targets, labels on icon-only buttons, text pairs checked at 4.5:1 or better, layout checked at very large text sizes, and toast actions made reachable for screen readers on Android (see [`docs/HLD.md`](docs/HLD.md) §12).
 - **Light only.** There is no dark mode. The palette is fixed and light, and `app.json` pins the app to light, so the UI stays light even when the phone is in dark mode.
 
-**Engineering guardrails.** TypeScript strict mode; ESLint with `--max-warnings=0`; Prettier; Husky hooks (pre-commit: lint, format, related tests, typecheck; pre-push: the full check). The React Compiler is on, so any function that calls a hook must be named `use…` (including Zustand stores, enforced by a lint rule); formatters are built lazily because Hermes lacks some `Intl` constructors and an eager one crashed the app on boot.
+**Engineering guardrails.** TypeScript strict mode, ESLint with no warnings allowed, Prettier and Husky git hooks. The rules a contributor must follow are listed under [Conventions](#conventions).
 
 **Deviations from the original PRD.** Sentry was left out; stats metrics are minimal (no p95, cache-hit ratio or history) and not persisted; FlashList replaces `FlatList`; and the "MOCK: use code 123456" hint is always visible so reviewers can sign in.
 
@@ -174,6 +174,42 @@ Trade-offs to design for: rows would jump if they moved the moment you went back
 - Localisation groundwork: extract strings and handle plural rules and date formats (separate from the community-language idea above, which needs community input).
 - Dark mode (the app is pinned to light today), if the design is extended to it.
 - Image caching and prefetching for the detail screen.
+
+## Conventions
+
+Rules the code follows. Most are enforced by ESLint or the git hooks, so breaking one fails a commit or push.
+
+**Code structure**
+
+- **Keep the layers apart.** UI components never import from an `api/` folder; they use a hook. Only `mockNoticesApi.ts` imports `notices.json`. Both are ESLint rules.
+- **Feature folders.** Each feature (`notices`, `auth`, `stats`) keeps its own `api`, `state`, `hooks` and UI. Shared code lives in `src/shared/`. Route files in `app/` stay thin.
+- **Map data once.** The API's snake_case is converted to camelCase in the data layer only. Dates stay ISO strings in the model so they survive persistence.
+- **Key lists by `id`, never by title.** Titles are not unique (several notices share one).
+
+**State and hooks (the React Compiler is on)**
+
+- **A function that calls a hook must be named `use…`**, and Zustand stores are named `useXStore`. The compiler caches calls that do not look like hooks, which made an early build crash on launch. A lint rule enforces the store naming.
+- **Outside React, use `useXStore.getState()` / `.setState()`**, not the hook.
+- **Persisted storage keys are versioned** (`melyn.read.v1`, and so on). When the persisted shape changes, bump the version or `QUERY_CACHE_BUSTER` so old data is discarded.
+
+**Runtime safety**
+
+- **No `Intl.*` at module top level.** Hermes lacks some constructors, and an eager one crashed the app on import. Build formatters lazily inside a function, with a plain fallback.
+- **No personal data in logs, storage keys or query keys.** The full phone number lives only in the login hook's memory; the logger redacts `phone`, `otp`, `code` and `e164`.
+- **Side effects are injected.** The mock API takes "now", the random source and the delay as parameters, so tests are deterministic.
+
+**UI and accessibility**
+
+- **Colours come from `src/shared/theme/tokens.ts` only.** An ESLint rule bans hex and `rgb()` literals everywhere else. Use tokens for spacing, radii and motion too.
+- **Meaning is never colour alone.** Priority, read/unread, category and expired always have a label, icon, dot or weight as well.
+- **44 pt touch targets, a label on every icon-only button, text pairs at 4.5:1 or better,** and layouts that hold at the largest text size (no fixed heights on text).
+- **Animations respect "Reduce Motion".** Motion is switched off or instant when the OS setting is on.
+- **Use the system font** (no `fontFamily` is set); weights come from the `font-*` classes.
+
+**Workflow**
+
+- **Git hooks are mandatory.** Pre-commit runs ESLint (`--max-warnings=0`), Prettier and related tests on staged files, then a typecheck. Pre-push runs the full `npm run check`. Never bypass them with `--no-verify`.
+- **Small pull requests with conventional commit messages** (`feat(...)`, `fix(...)`, `docs: ...`), squash-merged, so `main` reads one change per commit.
 
 ## Design document
 

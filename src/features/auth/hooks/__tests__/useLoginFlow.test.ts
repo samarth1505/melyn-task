@@ -79,3 +79,38 @@ describe('useLoginFlow — unexpected errors (F-3)', () => {
     expect(loggedText()).not.toContain('123456');
   });
 });
+
+describe('useLoginFlow — phone input', () => {
+  it('ignores digits typed past the tenth, so what is shown is what is validated', async () => {
+    requestOtpMock.mockResolvedValue({ resendAvailableAt: Date.now() + 30_000 });
+    const { result } = await renderHook(() => useLoginFlow());
+    await act(() => result.current.setPhone('(604) 555-0123'));
+    // The field shows 10 digits; an 11th keystroke must not change the value.
+    await act(() => result.current.setPhone('(604) 555-01239'));
+    expect(result.current.phoneMask).toBe('(604) 555-0123');
+
+    await act(async () => result.current.sendCode());
+    expect(result.current.phoneError).toBeNull();
+    expect(result.current.step).toBe('otp');
+    expect(requestOtpMock).toHaveBeenCalledWith('+16045550123');
+  });
+
+  it('accepts a pasted number with a leading +1', async () => {
+    requestOtpMock.mockResolvedValue({ resendAvailableAt: Date.now() + 30_000 });
+    const { result } = await renderHook(() => useLoginFlow());
+    await act(() => result.current.setPhone('+1 (604) 555-0123'));
+    expect(result.current.phoneMask).toBe('(604) 555-0123');
+
+    await act(async () => result.current.sendCode());
+    expect(result.current.step).toBe('otp');
+    expect(requestOtpMock).toHaveBeenCalledWith('+16045550123');
+  });
+
+  it('still rejects a number that is too short', async () => {
+    const { result } = await renderHook(() => useLoginFlow());
+    await act(() => result.current.setPhone('604555'));
+    await act(async () => result.current.sendCode());
+    expect(result.current.phoneError).toMatch(/valid 10-digit/);
+    expect(result.current.step).toBe('phone');
+  });
+});

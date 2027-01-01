@@ -1,14 +1,18 @@
 import { KeyboardAvoidingView, Platform, TextInput, View } from 'react-native';
 
 import { useLoginFlow } from '@/features/auth/hooks/useLoginFlow';
-import { colors } from '@/shared/theme/tokens';
+import { colors, fontSize } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { Icon } from '@/shared/ui/Icon';
 import { Screen } from '@/shared/ui/Screen';
 
-const INPUT_CLASS =
-  'min-h-touch rounded-input border bg-surface px-4 py-3 font-regular text-body text-text';
+// No `text-body` here: that class also sets a 24 pt line height, and a single-line iOS TextInput
+// draws its text toward the bottom of an oversized line box, so it sat slightly low. The font size
+// comes from the tokens without a line height, so the text is centred. `min-h-touch` (44 pt, the same as the buttons) keeps
+// the same height and still grows with large text.
+const INPUT_CLASS = 'min-h-touch rounded-input border bg-surface px-4 py-3 font-regular text-text';
+const INPUT_TEXT = { fontSize: fontSize.body.size } as const;
 
 /** Border tone for an input: danger while it has an inline error. */
 const inputBorder = (hasError: boolean) => (hasError ? 'border-danger' : 'border-primary');
@@ -84,6 +88,7 @@ export function LoginScreen() {
                   value={flow.phoneMask}
                   onChangeText={flow.setPhone}
                   placeholder="Phone number"
+                  style={INPUT_TEXT}
                   keyboardType="phone-pad"
                   textContentType="telephoneNumber"
                   autoComplete="tel"
@@ -108,6 +113,7 @@ export function LoginScreen() {
                 value={flow.otp}
                 onChangeText={flow.setOtp}
                 placeholder="••••••"
+                style={INPUT_TEXT}
                 keyboardType="number-pad"
                 textContentType="oneTimeCode"
                 autoComplete="sms-otp"

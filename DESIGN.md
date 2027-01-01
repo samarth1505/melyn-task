@@ -16,9 +16,6 @@ colors:
   danger-soft: "#FFF0EE"
   danger-badge: "#FADCD8"
   success: "#2F7D4F"
-  event: "#EFF8F2"
-  event-edge: "#C8E5D0"
-  event-pill: "#DDF0E3"
   service: "#EDF6F5"
   service-edge: "#D2E7E4"
   service-pill: "#D9EDEA"
@@ -80,8 +77,6 @@ components:
     backgroundColor: "{colors.surface}"
     rounded: "{rounded.card}"
     padding: "16px"
-  notice-card-event:
-    backgroundColor: "{colors.event}"
   notice-card-service:
     backgroundColor: "{colors.service}"
   notice-card-emergency:
@@ -134,7 +129,7 @@ The category is always shown by the pill (icon + label), so the tint never carri
 ### Pills and badges (category icons are Ionicons outline)
 | Category | Pill fill (text) | Icon |
 |---|---|---|
-| Event | `event-pill` #DDF0E3 (`primary-pressed`) | `calendar-outline` |
+| Event | `service-pill` #D9EDEA, the same as Service (`primary-pressed`) | `calendar-outline` |
 | Service | `service-pill` #D9EDEA (`primary-pressed`) | `build-outline` |
 | Emergency | `danger-badge` #FADCD8 (`danger`) | `warning-outline` |
 | General | outline, `muted` text | `archive-outline` |
@@ -148,9 +143,9 @@ The category is always shown by the pill (icon + label), so the tint never carri
 ### Contrast (text pairs, all at least 4.5:1)
 | Pair | Ratio |
 |---|---|
-| `text` on page / white / event / service / emergency / expired | 14.6 / 15.6 / 14.4 / 14.2 / 14.0 / 13.7 |
-| `muted` on page / white / event / service / emergency / expired | 5.2 / 5.6 / 5.1 / 5.1 / 5.0 / 4.9 |
-| `primary-pressed` on event pill / service pill | 6.4 / 6.3 |
+| `text` on page / white / service / emergency / expired | 14.6 / 15.6 / 14.2 / 14.0 / 13.7 |
+| `muted` on page / white / service / emergency / expired | 5.2 / 5.6 / 5.1 / 5.0 / 4.9 |
+| `primary-pressed` on the service pill (also Event's) | 6.3 |
 | `danger` on emergency tint / white / `danger-badge` | 5.5 / 6.1 / 4.8 |
 | `expired-text` on `expired-label` / `expired` | 4.9 / 5.7 |
 | `on-primary` on `primary` / `primary-pressed` | 5.1 / 7.6 |

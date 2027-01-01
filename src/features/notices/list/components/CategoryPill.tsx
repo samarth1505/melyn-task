@@ -17,7 +17,7 @@ interface PillStyle {
 const CATEGORY_PILL: Record<Category, PillStyle> = {
   event: {
     icon: 'calendar-outline',
-    container: 'border-transparent bg-event-pill',
+    container: 'border-transparent bg-service-pill',
     text: 'text-primary-pressed',
     iconColor: 'primaryPressed',
   },

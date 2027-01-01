@@ -55,10 +55,7 @@ export const colors = {
    * Notice cards are coloured by category (general is a plain white `surface` card with the
    * `border`). Each card also shows the category icon and label. Expired wins over the tint.
    */
-  event: '#EFF8F2',
-  eventEdge: '#C8E5D0',
-  /** Category pill fill on an event card (`primaryPressed` text on it 6.4:1). */
-  eventPill: '#DDF0E3',
+  /** Service and Event share this teal-green: the unread tint, and the pill (Event wears the Service pill). */
   service: '#EDF6F5',
   serviceEdge: '#D2E7E4',
   servicePill: '#D9EDEA',

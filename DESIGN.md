@@ -147,7 +147,7 @@ Tiles sit on the white page with a tint, a 1 px border of the same family and a 
 | Expired | `expired` #E9E8E5 | `expired-edge` #A8A5A0 (dark grey) | 12.2 / 4.9 |
 | High priority | `emergency` #F8E9E8 (10% `danger` over white) | `emergency-edge` #E6B3AD | 12.7 / 5.1 |
 | Unread | `unread` #F1F7F1 | `unread-edge` #B9D6D2 (light teal) | 13.8 / 5.5 |
-| Read | `card-read` #F8F6F2 | `read-edge` #E3DFD8 (light grey) | 14.0 / 5.6 |
+| Read | `card-read` #F8F6F2 | `read-edge` #E3DFD8 (light grey) | 13.9 / 5.5 |
 
 The Settings cards use the light-teal `unread-edge` border. Tags: `danger` on `danger-soft` 5.4, `text` on `tag-muted` #DEDAD3 (neutral and "Expired") 10+. The amber `accent` tag tone (`priority-text` #8A4205 on `accent-soft` 6.1) remains only on the detail screen. `primary` on a tile is at least 5.1.
 

@@ -20,9 +20,9 @@ colors:
   primary-soft: "#E4EDED"
   unread: "#F1F7F1"
   unread-edge: "#A5CBC5"
-  card-read: "#F8F6F2"
+  card-read: "#E6E6E6"
   read-edge: "#D8D3CA"
-  expired: "#E9E8E5"
+  expired: "#B3B3B3"
   expired-edge: "#9A9791"
   priority-text: "#8A4205"
   emergency: "#F8E9E8"
@@ -145,10 +145,10 @@ Tiles sit on the white page with a tint, a 1 px border of the same family and a 
 
 | State | Fill | Border | Text on it (`text` / `muted`) |
 |---|---|---|---|
-| Expired | `expired` #E9E8E5 | `expired-edge` #9A9791 (dark grey) | 12.2 / 4.9 |
+| Expired | `expired` #B3B3B3 | `expired-edge` #9A9791 (dark grey) | 7.1 / n/a (`text` is used for secondary text on it) |
 | Unread high priority | `emergency` #F8E9E8 (10% `danger` over white) | `emergency-edge` #DDA29B | 12.7 / 5.1 |
 | Unread | `unread` #F1F7F1 | `unread-edge` #A5CBC5 (light teal) | 13.8 / 5.5 |
-| Read | `card-read` #F8F6F2 | `read-edge` #D8D3CA (light grey) | 13.9 / 5.5 |
+| Read | `card-read` #E6E6E6 | `read-edge` #D8D3CA (light grey) | 12.0 / 4.8 |
 
 The Settings cards use the light-teal `unread-edge` border. Tags: the "High priority" badge is `danger` on `tag-danger` #F3D3CF (4.7, a shade darker than the tile) with a `emergency-edge` border; `danger` on `danger-soft` 5.4 for banners, `text` on `tag-muted` #DEDAD3 (neutral and "Expired") 10+. The amber `accent` tag tone (`priority-text` #8A4205 on `accent-soft` 6.1) remains only on the detail screen. `primary` on a tile is at least 5.1.
 

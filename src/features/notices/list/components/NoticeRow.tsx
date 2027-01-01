@@ -97,11 +97,17 @@ export const NoticeRow = memo(function NoticeRow({
     isUnread: !shownRead,
   });
 
+  // `muted` is only 2.9:1 on the grey expired tile, so secondary text uses `text` there (7.1:1).
+  const secondary = notice.isExpired ? 'text-text' : '';
   const titleRegular = shownRead || notice.isExpired;
   const title = (
     <AppText
       numberOfLines={2}
-      className={titleRegular ? 'text-muted font-normal' : 'text-text font-semibold'}
+      className={
+        titleRegular
+          ? `${notice.isExpired ? 'text-text' : 'text-muted'} font-normal`
+          : 'text-text font-semibold'
+      }
     >
       {notice.title}
     </AppText>
@@ -117,7 +123,9 @@ export const NoticeRow = memo(function NoticeRow({
         className={`mx-gutter mb-card-gap min-h-touch gap-1 rounded-card border p-card-pad ${cardClass}`}
       >
         <View className="flex-row items-center justify-between gap-2">
-          <AppText variant="caption">{categoryLabel(notice.category)}</AppText>
+          <AppText variant="caption" className={secondary}>
+            {categoryLabel(notice.category)}
+          </AppText>
           {!shownRead || easing ? (
             <Animated.View
               testID="unread-dot"
@@ -145,11 +153,11 @@ export const NoticeRow = memo(function NoticeRow({
           title
         )}
         {hasPreview ? (
-          <AppText variant="meta" numberOfLines={2}>
+          <AppText variant="meta" numberOfLines={2} className={secondary}>
             {notice.body}
           </AppText>
         ) : null}
-        <AppText variant="caption">
+        <AppText variant="caption" className={secondary}>
           {`${notice.department} · ${formatNoticeDate(notice.publishedAt)}`}
         </AppText>
         {isHigh || notice.isExpired ? (

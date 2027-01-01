@@ -61,10 +61,10 @@ export const colors = {
   /** Light teal border: unread tiles and the Settings cards. */
   unreadEdge: '#A5CBC5',
   /** Read tile: a whiter tint, and its light-grey border. */
-  cardRead: '#F8F6F2',
+  cardRead: '#E6E6E6',
   readEdge: '#D8D3CA',
   /** Expired tile: grey, with a dark-grey border. For every expired notice. */
-  expired: '#E9E8E5',
+  expired: '#B3B3B3',
   expiredEdge: '#9A9791',
   /** High-priority tile (every high-priority notice): 10% `danger` over white, slight-red border. */
   emergency: '#F8E9E8',

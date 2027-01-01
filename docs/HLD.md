@@ -463,7 +463,7 @@ Marking read: on first successful render with data, `markRead(userId, id)` runs 
 - Every touch target is at least 44×44 pt (`min-h-11 min-w-11`), and dynamic type is respected: no fixed heights on text containers.
 - Priority and read state are never conveyed by colour alone.
 - **Reduce Motion (CR-001):** press scale, entrance, read transition, chip highlight, skeleton pulse, toast enter/exit and the image fade are disabled or instant under the OS setting (`useReducedMotion`).
-- **Contrast (CR-001, CR-002):** every text pair in `tokens.ts` is at least 4.5:1 (text on a tile 12.2 to 13.8, muted on a tile 4.9 to 5.5, white on primary 6.3, danger on the priority badge 4.7, text on the neutral tag 10). The full table is in `DESIGN.md` and the CR-002 PR.
+- **Contrast (CR-001, CR-002):** every text pair in `tokens.ts` is at least 4.5:1 (text on a tile 7.1 (grey expired) to 13.8; muted on a tile 4.8 to 5.5, except the grey expired tile, where secondary text uses `text` because `muted` would be 2.9, white on primary 6.3, danger on the priority badge 4.7, text on the neutral tag 10). The full table is in `DESIGN.md` and the CR-002 PR.
 - **Header, sheet and toast (CR-002):** icon buttons and the sheet action are 44 pt with labels; the badge label reads "N unread notices"; the sheet is announced, closes with the back gesture and returns focus to the three-dot button; the one-row Undo toast keeps its 44 pt action and its ~10 s duration with a screen reader.
 - **Toast actions (CR-FIX-1, F-8):** the toast positioner is given real height so Undo/Retry are in the Android accessibility tree, action toasts stay ~10 s while a screen reader is on, and toasts fade (no slide) so TalkBack's focus outline and explore-by-touch line up with the drawn button.
 

@@ -83,7 +83,7 @@ export function LoginScreen() {
                   placeholderTextColor={colors.muted}
                   value={flow.phoneMask}
                   onChangeText={flow.setPhone}
-                  placeholder="(555) 555-0123"
+                  placeholder="Phone number"
                   keyboardType="phone-pad"
                   textContentType="telephoneNumber"
                   autoComplete="tel"

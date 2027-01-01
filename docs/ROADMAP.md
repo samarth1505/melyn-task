@@ -1,6 +1,6 @@
 # Roadmap: Melyn Community Notices
 
-Status: v1, engineering lead draft for review
+Status: **complete.** T1–T4 are merged, plus two follow-up tasks (FIX, T5). See §7.
 Design: [`HLD.md`](./HLD.md) · Requirements: [`PRD.md`](../PRD.md)
 
 ---
@@ -165,7 +165,9 @@ Each section works as a self-contained brief for its workspace.
    git merge --squash <task-branch> && git commit   # one commit per task
    npm run check                                    # after each merge
    ```
-   Commit messages: `feat(notices-list): …`, `feat(detail-auth): …`, `feat(stats-delivery): …`. The result is **4 commits** and one PR to `main`.
+   Commit messages: `feat(notices-list): …`, `feat(detail-auth): …`, `feat(stats-delivery): …`.
+
+   **As it actually ran:** T3 was merged directly (user-authorised). T2 and T4 each opened a GitHub PR, which was squash-merged after lead review (PR #2, #1, #3). Git hooks (Husky + lint-staged) were added before the parallel tasks started.
 
 ---
 
@@ -194,3 +196,14 @@ Each section works as a self-contained brief for its workspace.
 | AC 1, 2, 3, 4, 6, 9 | | T2 |
 | AC 5, 7, 8 | | T3 |
 | AC 10 (adapted), 11 | | T4 |
+
+---
+
+## 7. After the roadmap (as delivered)
+
+| Task | What | PR(s) | Notes |
+|---|---|---|---|
+| FIX | Post-merge fixes F-1 to F-7 found in lead reviews: relative time on Hermes, phone mask `+1`, login error handling, lazy `Intl`, VoiceOver alerts, chip `tab` role, toast announcements | #4 | Engineering-team task across T1/T2/T3 files |
+| T5 | PM change request [CR-001](../CR-001-visual-polish.md): presentation-only visual and UX polish (tokens, Atkinson Hyperlegible, icons, Reanimated motion + Reduce Motion, restyled list/detail/login/stats). Added scope: inset detail image + loading shimmer. Made the toast Undo reachable with TalkBack (CR-FIX-1) | #6 (Impeccable skills), #5 (restyle) | `DESIGN.md` / `PRODUCT.md` at the repo root |
+| Follow-ups | F-8 (toast fades, so accessibility bounds match), F-10 (login placeholder copy), HLD/ROADMAP/README refresh, device run guide | this PR | F-9 was a tool false positive (icons were already hidden) |
+

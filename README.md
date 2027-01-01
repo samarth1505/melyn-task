@@ -120,7 +120,7 @@ The dataset contains awkward records on purpose. How the app handles each one (a
 **Testing: missing or limited today.**
 
 - **No end-to-end tests.** No automated flow (login → read → relaunch → still read; offline; mark all) on a real device or simulator. Maestro or Detox on a device farm would add this.
-- **Gestures and animation are mocked.** Jest replaces Reanimated and the bottom sheet, so swipe-to-close, the toast, Reduce Motion and the entrance animations have no automated coverage.
+- **Gestures and animation are mocked.** Jest replaces Reanimated and the bottom sheet, so swipe-to-close, the toast animation, Reduce Motion and the entrance animations have no automated coverage.
 - **No visual regression tests**, at default or at the largest text size.
 - **Accessibility was checked by hand:** the Android accessibility tree on one emulator, plus a few TalkBack checks. There is no VoiceOver testing, no automated accessibility checks in CI and no real-device screen-reader audit.
 - **Only one iOS simulator and one Android emulator were used**, and iOS taps were never driven (only launch and render). No low-end device, older OS versions or small/large screen matrix.
@@ -171,7 +171,7 @@ Trade-offs to design for: rows would jump if they moved the moment you went back
 - An offline indicator driven by NetInfo in addition to request failure.
 - Haptics on chip selection and "Mark all as read".
 - Push notifications for emergency notices.
-- Localisation.
+- Localisation groundwork: extract strings and handle plural rules and date formats (separate from the community-language idea above, which needs community input).
 - Dark mode (the app is pinned to light today), if the design is extended to it.
 - Image caching and prefetching for the detail screen.
 

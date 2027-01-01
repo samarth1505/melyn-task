@@ -3,18 +3,34 @@
  * these parse the string and format with `Intl.DateTimeFormat`.
  */
 
-const absoluteFormatter = new Intl.DateTimeFormat(undefined, {
-  year: 'numeric',
-  month: 'short',
-  day: 'numeric',
-});
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// Built lazily and once (never at module top level, SHARED_CONTEXT §5.3): `Intl` support
+// differs between runtimes, and a throw during module evaluation would crash the app on boot.
+let _absoluteFormatter: Intl.DateTimeFormat | null | undefined;
+function getAbsoluteFormatter(): Intl.DateTimeFormat | null {
+  if (_absoluteFormatter !== undefined) return _absoluteFormatter;
+  try {
+    _absoluteFormatter = new Intl.DateTimeFormat(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  } catch {
+    _absoluteFormatter = null;
+  }
+  return _absoluteFormatter;
+}
 
 /** e.g. "Dec 27, 2026". Returns '' for a nullish/invalid input. */
 export function formatDate(iso: string | null | undefined): string {
   if (!iso) return '';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
-  return absoluteFormatter.format(date);
+  const formatter = getAbsoluteFormatter();
+  if (formatter) return formatter.format(date);
+  // Plain-JS fallback in the same shape as the Intl output.
+  return `${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
 }
 
 const DIVISIONS: { amount: number; unit: Intl.RelativeTimeFormatUnit }[] = [
@@ -46,6 +62,21 @@ function getRelativeFormatter(): Intl.RelativeTimeFormat | null {
   return _relativeFormatter;
 }
 
+/** English fallback for runtimes without `Intl.RelativeTimeFormat`. Past times only. */
+function formatRelativeEnglish(then: number, now: number): string {
+  const seconds = (now - then) / 1000;
+  if (Math.abs(seconds) < 30) return 'just now';
+  if (seconds > 0) {
+    const minutes = Math.round(seconds / 60);
+    if (minutes < 60) return `${Math.max(1, minutes)} min ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours} h ago`;
+    const days = Math.floor(hours / 24);
+    if (days < 7) return `${days} d ago`;
+  }
+  return formatDate(new Date(then).toISOString());
+}
+
 /**
  * Relative time from `iso` to `now`, e.g. "2 hours ago" / "just now".
  * Used by the Stats screen for "last successful sync".
@@ -59,8 +90,8 @@ export function formatRelativeTime(
   if (Number.isNaN(then)) return '';
 
   const formatter = getRelativeFormatter();
-  // No RelativeTimeFormat (e.g. Hermes): fall back to an absolute date.
-  if (!formatter) return formatDate(new Date(then).toISOString());
+  // No RelativeTimeFormat (e.g. Hermes): hand-rolled English strings.
+  if (!formatter) return formatRelativeEnglish(then, now);
 
   let duration = (then - now) / 1000;
   if (Math.abs(duration) < 30) return 'just now';

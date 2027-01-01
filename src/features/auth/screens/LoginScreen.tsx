@@ -54,7 +54,12 @@ export function LoginScreen() {
                 />
               </View>
               {flow.phoneError ? (
-                <AppText variant="meta" className="text-danger" accessibilityLiveRegion="polite">
+                <AppText
+                  variant="meta"
+                  className="text-danger"
+                  accessibilityRole="alert"
+                  accessibilityLiveRegion="polite"
+                >
                   {flow.phoneError}
                 </AppText>
               ) : null}
@@ -81,7 +86,12 @@ export function LoginScreen() {
                 onSubmitEditing={flow.verifyCode}
               />
               {flow.otpError ? (
-                <AppText variant="meta" className="text-danger" accessibilityLiveRegion="polite">
+                <AppText
+                  variant="meta"
+                  className="text-danger"
+                  accessibilityRole="alert"
+                  accessibilityLiveRegion="polite"
+                >
                   {flow.otpError}
                 </AppText>
               ) : null}

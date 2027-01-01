@@ -80,12 +80,15 @@ export const fontSize = {
 } as const;
 
 /**
- * Atkinson Hyperlegible ships Regular and Bold only (no semibold), so every "semibold" /
- * "bold" text uses the Bold face. System font is the fallback until the fonts load.
+ * Typeface: the platform system font (SF Pro on iOS, Roboto on Android). No `fontFamily`
+ * is set anywhere, so text uses the native face, needs no font loading and follows the
+ * OS Dynamic Type / font-size settings. Hierarchy comes from these weights.
  */
-export const fontFamily = {
-  regular: 'AtkinsonHyperlegible_400Regular',
-  bold: 'AtkinsonHyperlegible_700Bold',
+export const fontWeight = {
+  regular: '400',
+  medium: '500',
+  semibold: '600',
+  bold: '700',
 } as const;
 
 /** Corner radii (pt). */

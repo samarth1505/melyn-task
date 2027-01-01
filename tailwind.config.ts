@@ -1,7 +1,7 @@
 import type { Config } from 'tailwindcss';
 import plugin from 'tailwindcss/plugin';
 
-import { colors, fontFamily, fontSize, radius, spacing } from './src/shared/theme/tokens';
+import { colors, fontSize, fontWeight, radius, spacing } from './src/shared/theme/tokens';
 
 // Tailwind loads this config via jiti (CommonJS context); the preset ships no ESM types.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -67,12 +67,12 @@ const config: Config = {
   plugins: [
     plugin(({ addUtilities }) => {
       addUtilities({
-        '.font-normal': { fontFamily: fontFamily.regular, fontWeight: 'normal' },
-        '.font-regular': { fontFamily: fontFamily.regular, fontWeight: 'normal' },
-        // Atkinson has no semibold; semibold and bold both use the Bold face.
-        '.font-medium': { fontFamily: fontFamily.bold, fontWeight: 'normal' },
-        '.font-semibold': { fontFamily: fontFamily.bold, fontWeight: 'normal' },
-        '.font-bold': { fontFamily: fontFamily.bold, fontWeight: 'normal' },
+        // System font (SF Pro / Roboto): weights only, never a fontFamily.
+        '.font-normal': { fontWeight: fontWeight.regular },
+        '.font-regular': { fontWeight: fontWeight.regular },
+        '.font-medium': { fontWeight: fontWeight.medium },
+        '.font-semibold': { fontWeight: fontWeight.semibold },
+        '.font-bold': { fontWeight: fontWeight.bold },
       });
     }),
   ],

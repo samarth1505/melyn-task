@@ -20,8 +20,8 @@ colors:
   primary-soft: "#E4EDED"
   unread: "#F1F7F1"
   unread-edge: "#BDD9BD"
-  card-read: "#F2F2F2"
-  read-edge: "#C9C9C9"
+  card-read: "#FAFAFC"
+  read-edge: "#C9C9CB"
   expired: "#B3B3B3"
   expired-edge: "#8A8A8A"
   priority-text: "#8A4205"
@@ -149,7 +149,7 @@ Tiles sit on the white page with a tint, a 1 px border (a darker shade of its fi
 | Expired | `expired` #B3B3B3 | `expired-edge` #8A8A8A |
 | Unread high priority | `emergency` #F8E9E8 (10% `danger` over white) | `emergency-edge` #E5ADA9 |
 | Unread | `unread` #F1F7F1 | `unread-edge` #BDD9BD |
-| Read | `card-read` #F2F2F2 | `read-edge` #C9C9C9 |
+| Read | `card-read` #FAFAFC | `read-edge` #C9C9CB |
 
 All text on a tile (category, title, preview, meta) is `black` #000000 (10.6:1 on the darkest tile, the grey expired one); hierarchy comes from size and weight. The priority and Expired tags keep their own colours.
 

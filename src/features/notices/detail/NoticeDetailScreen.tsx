@@ -21,7 +21,9 @@ import { useNotice } from './hooks/useNotice';
 function DetailSkeleton() {
   return (
     <View accessibilityLabel="Loading notice" accessibilityRole="progressbar">
-      <Skeleton className="aspect-[2/1] w-full rounded-b-card rounded-t-none" />
+      <View className="px-gutter pt-2">
+        <Skeleton className="aspect-[2/1] w-full rounded-card" />
+      </View>
       <View className="gap-3 px-gutter pt-5">
         <Skeleton className="h-6 w-3/4" />
         <Skeleton className="h-4 w-1/2" />

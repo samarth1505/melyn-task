@@ -124,4 +124,26 @@ describe('NoticeDetailScreen', () => {
     fireEvent(image, 'error', { nativeEvent: { error: 'load failed' } });
     expect(await findByText('Image unavailable')).toBeTruthy();
   });
+
+  it('shimmers the image box while loading, and stops once the image has loaded', async () => {
+    mockGetNotice.mockResolvedValue(makeNotice({ imageUrl: 'https://example.com/ok.jpg' }));
+    const { findByLabelText, queryByTestId } = await renderScreen('ntc_0001');
+    const image = await findByLabelText('Boil-water advisory');
+    expect(queryByTestId('image-shimmer', { includeHiddenElements: true })).toBeTruthy();
+
+    await fireEvent(image, 'load', { nativeEvent: { source: { width: 10, height: 10 } } });
+    await waitFor(() =>
+      expect(queryByTestId('image-shimmer', { includeHiddenElements: true })).toBeNull(),
+    );
+  });
+
+  it('stops the shimmer when the image fails', async () => {
+    mockGetNotice.mockResolvedValue(makeNotice({ imageUrl: 'https://example.invalid/broken.jpg' }));
+    const { findByLabelText, findByText, queryByTestId } = await renderScreen('ntc_0016');
+    fireEvent(await findByLabelText('Boil-water advisory'), 'error', {
+      nativeEvent: { error: 'load failed' },
+    });
+    await findByText('Image unavailable');
+    expect(queryByTestId('image-shimmer', { includeHiddenElements: true })).toBeNull();
+  });
 });

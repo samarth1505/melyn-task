@@ -158,7 +158,7 @@ Tonal layering first: white card on warm ground. One shadow, `card`: offset 0/4,
 **The No Glass Rule.** No blur, frosted glass, gradients, glow or gradient text, so iOS and Android look the same.
 
 ## Shapes
-Cards 16, inputs and buttons 12, chips and tags fully round. The detail image has rounded bottom corners only. No side-tab accent borders.
+Cards 16, inputs and buttons 12, chips and tags fully round. The detail image is an inset card: 20 pt gutters, a small gap under the header, and all four corners at 16 (the same radius as the list cards); its loading placeholder, failed state and skeleton share that shape. No side-tab accent borders.
 
 ## Components
 - **Button.** Primary is filled teal, secondary sits on `surface-muted`, ghost is teal text. 44 pt minimum. Pressed: scale to 0.98 and a tone change (not opacity only).
@@ -168,9 +168,10 @@ Cards 16, inputs and buttons 12, chips and tags fully round. The detail image ha
 - **Stale banner.** A soft rounded `accent-soft` strip with an icon, one line and a small Retry.
 - **Empty and error states.** A calm icon, one line and one action. No illustrations.
 - **Skeleton.** Matches the card shape, on `surface-muted`, gentle slow shimmer that stops once content shows.
+- **Detail image.** Inset 2:1 card, all four corners at 16. While the image loads the box shimmers (the same skeleton pulse: slow, opacity only, no gradient sweep); the shimmer is removed when the image loads or fails and stays still under Reduce Motion. Failure: `surface-muted`, an image icon and "Image unavailable", same shape.
 
 ## Motion
-Press scale to about 0.98 over 120 ms. First-screenful entrance (fade plus 8 pt rise, staggered), never on pagination or refresh. Read transition about 200 ms. Chip highlight and count 150–200 ms. Ease-out only, no bounce. All of it is off under OS Reduce Motion.
+Press scale to about 0.98 over 120 ms. First-screenful entrance (fade plus 8 pt rise, staggered), never on pagination or refresh. Read transition about 200 ms. Chip highlight and count 150–200 ms. Loading shimmer on skeletons and on the detail image (slow opacity pulse, stops when content shows). Ease-out only, no bounce. All of it is off under OS Reduce Motion.
 
 ## Do's and Don'ts
 ### Do:

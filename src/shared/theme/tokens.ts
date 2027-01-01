@@ -55,10 +55,10 @@ export const colors = {
    * it with a soft shadow, no border. Precedence: expired (grey), high priority (red),
    * unread (a very slight warm green tint plus the teal dot), read (white, a shade darker).
    */
-  /** Unread tile: a very slight warm-green tint. Unread is also the dot and a semibold title. */
-  unread: '#F1F7F1',
-  /** Read tile: white with a slightly darker warm shade, so it still separates from the page. */
-  cardRead: '#F7F5F1',
+  /** Unread tile: a slightly warm white, just off the page white, with the shadow. Also the dot and a semibold title. */
+  unread: '#FCFAF6',
+  /** Read tile: light grey, so read notices are visibly greyed out. */
+  cardRead: '#F2F0EC',
   /** Expired tile: grey, for every expired notice (whatever its priority). */
   expired: '#E9E8E5',
   /** High-priority tile (every high-priority notice): 10% `danger` over white. */
@@ -74,6 +74,7 @@ export const colors = {
   primaryPressed: '#17534F',
   dangerPressed: '#8E1C12',
   surfaceMutedPressed: '#E6DFD3',
+  dangerSoftPressed: '#F0D5D2',
 } as const;
 
 /** Spacing (pt) on a 4-pt grid. Tailwind's default scale (1 = 4pt) covers the rest. */

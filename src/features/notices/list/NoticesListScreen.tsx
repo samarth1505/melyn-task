@@ -121,7 +121,7 @@ export function NoticesListScreen() {
         moreButtonRef={moreButtonRef}
       />
       <CategoryChips selected={category} counts={counts} onSelect={setCategory} />
-      <View className="h-3" />
+      <View className="h-1" />
       {feed.isStale ? (
         <StaleBanner lastUpdatedAt={feed.lastUpdatedAt} onRetry={feed.refresh} />
       ) : null}

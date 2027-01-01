@@ -6,6 +6,9 @@ import { HeaderActions } from '@/shared/ui/HeaderActions';
 
 import { UnreadBadge } from './UnreadBadge';
 
+/** The title scales with the OS text size up to here, so it never splits mid-word. */
+const TITLE_MAX_FONT_SCALE = 1.6;
+
 export interface ListHeaderProps {
   /** Total unread across all categories (not the selected chip). */
   totalUnread: number;
@@ -21,7 +24,12 @@ export function ListHeader({ totalUnread, onMoreActions, moreButtonRef }: ListHe
   return (
     <View className="flex-row items-center justify-between px-gutter pb-2 pt-2">
       <View className="shrink flex-row items-center gap-2">
-        <AppText variant="title" accessibilityRole="header" className="shrink">
+        <AppText
+          variant="title"
+          accessibilityRole="header"
+          maxFontSizeMultiplier={TITLE_MAX_FONT_SCALE}
+          className="shrink"
+        >
           Notices
         </AppText>
         <UnreadBadge count={totalUnread} />

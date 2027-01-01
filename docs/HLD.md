@@ -403,13 +403,13 @@ isStale = hasData && lastFailureAt > lastSuccessAt
 | Stale | §7.4 rule | banner above list + Retry |
 | End of list | `!hasNextPage`, items > 0 | footer "You're all caught up · {total} notices" |
 
-**Header (CR-002):** fixed, not collapsing. A large "Notices" title with a teal **unread badge** just to its right (total unread across all categories, `useUnreadCounts().all`; "99+" above 99; hidden at 0; label "11 unread notices"), and two icon buttons: **More actions** (three dots) and **Settings** (gear), 44 pt, labelled. The unread summary row is gone, so the filter chips sit directly below (pills on `surface-muted`, the selected one filled teal, a quiet unread count inside, no red badge). Only the rows scroll.
+**Header (CR-002):** fixed, not collapsing. A large "Notices" title with a teal **unread badge** just to its right (total unread across all categories, `useUnreadCounts().all`; "99+" above 99; hidden at 0; label "11 unread notices"), and two icon buttons: **More actions** (three dots) and **Settings** (gear), 44 pt, labelled. The unread summary row is gone, so the filter chips sit directly below (white pills with a teal border and a slight shadow, the selected one filled teal, a quiet unread count inside, no red badge). Only the rows scroll.
 
 - **More actions sheet** (`MoreActionsSheet`): a system-style bottom sheet (centred title, hairline, plain rows) with one action, **Mark all as read**, which uses `useMarkAllRead(category)` (the selected category, including pages not loaded). It is disabled with "Nothing unread in {category}" at 0 unread. Running it closes the sheet and the Undo toast shows. It closes by swiping down, tapping outside or the Android back button; it is announced to screen readers, instant under Reduce Motion, and screen-reader focus returns to the three-dot button when it closes.
 - **Settings** opens the Stats screen (`/stats`, title "Settings"). Log out is the last element on that page: a separate, full-width button below the Developer section (`signOut` only; read state and cache are kept).
 
 **Row anatomy (CR-002):**
-- Tiles sit on the white page and lift off it with a soft shadow; no border. Precedence: **expired** (grey tile; keeps the "Expired" tag and any priority tag), **high priority** (red tile, for every high-priority notice, emergency or not), unread (a very slight warm-green tint), read (white, a shade darker).
+- Tiles sit on the white page and lift off it with a soft shadow; no border. Precedence: **expired** (grey tile; keeps the "Expired" tag and any priority tag), **high priority** (red tile, for every high-priority notice, emergency or not), unread (off-white), read (light grey).
 - Unread: a small teal dot and a semibold title, on every tile colour, so it is never colour-only. Read: regular, muted title, no dot.
 - High priority: a red "High priority" tag with an icon. Never colour alone.
 - The category label sits above the title. The title is truncated to 2 lines. The body preview is up to 2 lines and omitted when the body is empty.

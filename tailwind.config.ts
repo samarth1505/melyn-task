@@ -45,6 +45,7 @@ const config: Config = {
         sheet: colors.sheet,
         'primary-pressed': colors.primaryPressed,
         'danger-pressed': colors.dangerPressed,
+        'danger-soft-pressed': colors.dangerSoftPressed,
         'surface-muted-pressed': colors.surfaceMutedPressed,
       },
       // Semantic type scale (CR §4): text-caption / meta / body / heading / title.

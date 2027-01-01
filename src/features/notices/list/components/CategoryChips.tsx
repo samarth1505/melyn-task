@@ -8,7 +8,7 @@ import Animated, {
 
 import { CATEGORY_FILTER_ORDER, CATEGORY_LABELS } from '@/features/notices/model/categories';
 import type { CategoryFilter } from '@/features/notices/model/types';
-import { colors, motion } from '@/shared/theme/tokens';
+import { colors, motion, shadows } from '@/shared/theme/tokens';
 import { PressableScale } from '@/shared/ui/PressableScale';
 import { useEasedProgress } from '@/shared/ui/useEasedProgress';
 
@@ -19,6 +19,8 @@ export interface CategoryChipsProps {
   counts: UnreadCounts;
   onSelect: (category: CategoryFilter) => void;
 }
+
+const CHIP_HIT_SLOP = { top: 4, bottom: 4, left: 2, right: 2 } as const;
 
 interface ChipProps {
   label: string;
@@ -46,7 +48,10 @@ function Chip({ label, badge, count, isSelected, onPress }: ChipProps) {
       accessibilityLabel={badge ? `${label}, ${count} unread` : label}
       accessibilityState={{ selected: isSelected }}
       onPress={onPress}
-      className="min-h-touch flex-row items-center gap-1.5 overflow-hidden rounded-full bg-surface-muted px-4 active:bg-surface-muted-pressed"
+      // Visually compact (36 pt); `hitSlop` keeps the 44 pt touch target.
+      hitSlop={CHIP_HIT_SLOP}
+      style={shadows.card}
+      className="min-h-9 flex-row items-center gap-1.5 rounded-full border border-primary bg-surface px-3.5 py-1 active:bg-surface-muted"
     >
       <Animated.View
         pointerEvents="none"
@@ -73,7 +78,7 @@ function Chip({ label, badge, count, isSelected, onPress }: ChipProps) {
 }
 
 /**
- * Filter chips: pills on `surfaceMuted`, the selected one filled teal. The unread count is
+ * Filter chips: white pills with a teal border and a slight shadow, the selected one filled teal. The unread count is
  * a quiet number inside the chip (hidden at 0, capped at "99+"); there is no red badge.
  */
 export function CategoryChips({ selected, counts, onSelect }: CategoryChipsProps) {
@@ -82,7 +87,8 @@ export function CategoryChips({ selected, counts, onSelect }: CategoryChipsProps
       horizontal
       className="grow-0"
       showsHorizontalScrollIndicator={false}
-      contentContainerClassName="gap-2 px-gutter"
+      // Vertical padding leaves room for the chips' shadow (a ScrollView clips its content).
+      contentContainerClassName="gap-2 px-gutter py-2"
       accessibilityRole="tablist"
     >
       {CATEGORY_FILTER_ORDER.map((category) => {

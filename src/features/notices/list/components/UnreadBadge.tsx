@@ -4,6 +4,9 @@ import { AppText } from '@/shared/ui/AppText';
 
 import { formatBadgeCount } from '../lib/unread';
 
+/** The badge grows with text size, but not without limit (it sits beside the title). */
+const BADGE_MAX_FONT_SCALE = 1.6;
+
 export interface UnreadBadgeProps {
   /** Total unread across all categories. */
   count: number;
@@ -20,9 +23,13 @@ export function UnreadBadge({ count }: UnreadBadgeProps) {
     <View
       accessible
       accessibilityLabel={`${count} unread ${count === 1 ? 'notice' : 'notices'}`}
-      className="h-7 min-w-7 items-center justify-center rounded-full bg-primary px-2"
+      className="min-h-7 min-w-7 items-center justify-center rounded-full bg-primary px-2"
     >
-      <AppText variant="caption" className="text-on-primary font-bold">
+      <AppText
+        variant="caption"
+        maxFontSizeMultiplier={BADGE_MAX_FONT_SCALE}
+        className="text-on-primary font-bold"
+      >
         {text}
       </AppText>
     </View>

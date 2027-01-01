@@ -18,8 +18,8 @@ colors:
   danger-soft: "#F6E5E3"
   danger-wash: "#F9EDED"
   primary-soft: "#E4EDED"
-  unread: "#F1F7F1"
-  card-read: "#F7F5F1"
+  unread: "#FCFAF6"
+  card-read: "#F2F0EC"
   expired: "#E9E8E5"
   priority-text: "#8A4205"
   emergency: "#F8E9E8"
@@ -111,7 +111,7 @@ A well-kept noticeboard in a community hall: warm paper, clear lettering, everyt
 Red is the one exception to the calm: every high-priority notice (emergency or not) is a red tile, so it stays the loudest thing on screen. Everything else recedes, and expired notices go grey.
 
 **Key Characteristics:**
-- White ground, soft-shadowed tiles (lightly green-tinted unread with a teal dot, white-ish read, red high priority, grey expired), deep river-teal actions.
+- White ground, soft-shadowed tiles (off-white unread with a teal dot, light-grey read, red high priority, grey expired), deep river-teal actions.
 - One typeface: the platform system font (SF Pro on iOS, Roboto on Android), so the app feels native and follows the OS text-size settings.
 - Depth through a soft, low shadow on tiles. No borders on tiles.
 - Every state pairs a tint with a text, icon or weight cue. Never colour alone.
@@ -137,14 +137,14 @@ A white ground, one teal for action, one red for high priority and errors. Amber
 - **Weathered Brown** (`muted`, #6B6258): secondary text, read titles, meta, 5.3:1 on `bg`.
 
 ### Notice tile states (CR-002)
-Tiles sit on the white page and lift off it with a soft shadow (no border). Precedence: **expired**, high priority, unread, read. **Every** high-priority notice is red (emergency or not); expired is always grey, even for a priority notice, which keeps its red "High priority" tag. Unread is a very slight warm-green tint with the teal dot and a semibold title; an unread priority tile stays red and shows unread through the dot and weight.
+Tiles sit on the white page and lift off it with a soft shadow (no border). Precedence: **expired**, high priority, unread, read. **Every** high-priority notice is red (emergency or not); expired is always grey, even for a priority notice, which keeps its red "High priority" tag. Unread is an off-white tile (just off the page white) with the teal dot and a semibold title; read is light grey; an unread priority tile stays red and shows unread through the dot and weight.
 
 | State | Fill | Text on it (`text` / `muted`) |
 |---|---|---|
 | Expired | `expired` #E9E8E5 (grey) | 12.2 / 4.9 |
 | High priority | `emergency` #F8E9E8 (10% `danger` over white) | 12.7 / 5.1 |
-| Unread | `unread` #F1F7F1 | 13.8 / 5.5 |
-| Read | `card-read` #F7F5F1 | 13.7 / 5.5 |
+| Unread | `unread` #FCFAF6 | 14.4 / 5.7 |
+| Read | `card-read` #F2F0EC | 13.2 / 5.3 |
 
 Tags: `danger` on `danger-soft` 5.4, `text` on `tag-muted` #DEDAD3 (neutral and "Expired") 10+. The amber `accent` tag tone (`priority-text` #8A4205 on `accent-soft` 6.1) remains only on the detail screen. `primary` on a tile is at least 5.1.
 
@@ -180,8 +180,8 @@ One soft shadow, `card`: offset 0/2, blur 8, 10% `text` colour, elevation 2. Til
 Cards 12 (CR-002), inputs and buttons 12, chips and tags fully round. The detail image is an inset card: 20 pt gutters, a small gap under the header, and all four corners at 12 (the same radius as the list cards); its loading placeholder, failed state and skeleton share that shape. No side-tab accent borders.
 
 ## Components
-- **Button.** Primary is filled teal, secondary sits on `surface-muted`, ghost is teal text. 44 pt minimum. Pressed: scale to 0.98 and a tone change (not opacity only).
-- **Chip.** Pill on `surface-muted`; selected is filled teal. The unread count is a quiet number inside the chip, hidden at 0, capped at "99+". No red badge.
+- **Button.** Primary is filled teal, secondary sits on `surface-muted`, ghost is teal text, `dangerSoft` is a very light red with red text (Log out). 44 pt minimum. Pressed: scale to 0.98 and a tone change (not opacity only).
+- **Chip.** White pill with a 1 px teal border and the card shadow; selected is filled teal. 36 pt tall with `hitSlop`, so the touch target stays 44 pt. The unread count is a quiet number inside the chip, hidden at 0, capped at "99+". No red badge.
 - **Notice card.** 12 radius, state fill per the table above, soft shadow, no border. Category label (muted caption) above a 2-line title, then the preview, then department and date. Unread: semibold title and a small teal dot. Read: Regular muted title, no dot. Any high priority (emergency or not): red tile and a danger tag with an alert icon. Expired: grey tile, muted title and an "Expired" tag (plus the red priority tag if it has one).
 - **Tag.** Small soft-filled pill (`danger-soft` or `tag-muted`), text plus an optional icon.
 - **Bottom sheet.** System-style: `sheet` surface, a centred title, a hairline, then plain full-width rows (icon, label, one explanation line). No cards or borders inside.

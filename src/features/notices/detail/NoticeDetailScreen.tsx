@@ -114,13 +114,9 @@ export function NoticeDetailScreen({ id }: { id: string }) {
               {notice.department} · {formatDate(notice.publishedAt)}
             </AppText>
             {isHigh ? (
-              <Tag
-                label="High priority"
-                tone={notice.category === 'emergency' ? 'danger' : 'accent'}
-                icon="alert-circle"
-              />
+              <Tag label="High priority" tone="danger" icon="alert-circle-outline" />
             ) : null}
-            {notice.isExpired ? <Tag label="Expired" tone="muted" /> : null}
+            {notice.isExpired ? <Tag label="Expired" tone="expired" icon="time-outline" /> : null}
             <Tag label={categoryLabel(notice.category)} tone="neutral" />
           </View>
 

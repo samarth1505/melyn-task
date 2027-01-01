@@ -81,53 +81,83 @@ describe('NoticeRow read transition (CR-001 motion)', () => {
   });
 });
 
-describe('cardStateClass (CR-002 precedence)', () => {
-  const none = { isExpired: false, isHigh: false, isUnread: false };
-
-  it('gives each state its own tile', () => {
-    expect(cardStateClass({ ...none, isUnread: true })).toBe('bg-unread border-unread-edge');
-    expect(cardStateClass(none)).toBe('bg-card-read border-read-edge');
-    expect(cardStateClass({ ...none, isHigh: true, isUnread: true })).toBe(
+describe('cardStateClass (CR-003)', () => {
+  it('colours the card by category, with general as a plain white card', () => {
+    expect(cardStateClass({ category: 'event', isExpired: false })).toBe(
+      'bg-event border-event-edge',
+    );
+    expect(cardStateClass({ category: 'service', isExpired: false })).toBe(
+      'bg-service border-service-edge',
+    );
+    expect(cardStateClass({ category: 'emergency', isExpired: false })).toBe(
       'bg-emergency border-emergency-edge',
     );
-    expect(cardStateClass({ ...none, isExpired: true })).toBe('bg-expired border-expired-edge');
-  });
-
-  it('applies expired > unread high priority > unread > read', () => {
-    expect(cardStateClass({ isExpired: true, isHigh: true, isUnread: true })).toBe(
-      'bg-expired border-expired-edge',
-    );
-    expect(cardStateClass({ ...none, isHigh: true, isUnread: true })).toBe(
-      'bg-emergency border-emergency-edge',
+    expect(cardStateClass({ category: 'general', isExpired: false })).toBe(
+      'bg-surface border-border',
     );
   });
 
-  it('returns a read high-priority notice to the read tile', () => {
-    expect(cardStateClass({ ...none, isHigh: true })).toBe('bg-card-read border-read-edge');
+  it('lets expired win over every category tint', () => {
+    for (const category of ['event', 'service', 'emergency', 'general'] as const) {
+      expect(cardStateClass({ category, isExpired: true })).toBe('bg-expired border-border');
+    }
   });
 });
 
-describe('NoticeRow states', () => {
+describe('NoticeRow (CR-003)', () => {
   beforeEach(() => {
     useReadStore.setState({ byUser: {} });
     signInTestUser();
   });
   const [base] = makeNotices(1);
 
-  it('keeps the priority tag and the Expired tag on an expired priority notice', async () => {
+  it.each([
+    ['event', 'Event'],
+    ['service', 'Service'],
+    ['emergency', 'Emergency'],
+    ['general', 'General'],
+  ] as const)('shows the %s category label on the card', async (category, label) => {
+    await render(<NoticeRow notice={{ ...base!, category }} onPress={jest.fn()} />);
+    expect(screen.getByText(label)).toBeTruthy();
+  });
+
+  it.each(['event', 'service', 'emergency', 'general'] as const)(
+    'shows the High priority badge on a high-priority %s notice',
+    async (category) => {
+      await render(
+        <NoticeRow notice={{ ...base!, category, priority: 'high' }} onPress={jest.fn()} />,
+      );
+      expect(screen.getByText('High priority')).toBeTruthy();
+    },
+  );
+
+  it('shows no High priority badge on a normal notice', async () => {
+    await render(<NoticeRow notice={{ ...base!, priority: 'normal' }} onPress={jest.fn()} />);
+    expect(screen.queryByText('High priority')).toBeNull();
+  });
+
+  it('keeps the priority badge and adds the Expired label on an expired priority notice', async () => {
     const notice = { ...base!, priority: 'high' as const, isExpired: true };
     await render(<NoticeRow notice={notice} onPress={jest.fn()} />);
     expect(screen.getByText('High priority')).toBeTruthy();
     expect(screen.getByText('Expired')).toBeTruthy();
   });
 
-  it('shows unread through the dot on a priority notice, and no dot once read', async () => {
-    const notice = { ...base!, priority: 'high' as const };
-    const view = await render(<NoticeRow notice={notice} onPress={jest.fn()} />);
-    expect(screen.getByTestId('unread-dot')).toBeTruthy();
-    view.unmount();
-    useReadStore.getState().markRead(TEST_USER, notice.id);
-    await render(<NoticeRow notice={notice} onPress={jest.fn()} />);
+  it('shows unread through a labelled dot', async () => {
+    await render(<NoticeRow notice={base!} onPress={jest.fn()} />);
+    expect(screen.getByTestId('unread-dot').props.accessibilityLabel).toBe('Unread');
+  });
+
+  it('shows no dot once the notice is read', async () => {
+    useReadStore.getState().markRead(TEST_USER, base!.id);
+    await render(<NoticeRow notice={base!} onPress={jest.fn()} />);
     expect(screen.queryByTestId('unread-dot')).toBeNull();
+  });
+
+  it('clamps the summary to two lines', async () => {
+    await render(
+      <NoticeRow notice={{ ...base!, body: 'Some summary text' }} onPress={jest.fn()} />,
+    );
+    expect(screen.getByText('Some summary text').props.numberOfLines).toBe(2);
   });
 });

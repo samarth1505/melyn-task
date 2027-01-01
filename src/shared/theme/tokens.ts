@@ -1,7 +1,7 @@
 /**
  * Design tokens — the single source of truth for colour, type, spacing, radius, depth and
  * motion. `DESIGN.md` (repo root) describes the intent; this file is the implementation
- * (CR-001 §4).
+ * (CR-001 §4, palette CR-003).
  *
  * Consumed in two places:
  *  - `tailwind.config.ts` maps these into Tailwind's theme (so `className` utilities
@@ -13,76 +13,61 @@
  * free of React Native imports so `tailwind.config.ts` can load it.
  */
 
-/** Colour palette. Priority/read state must never be conveyed by colour alone (a11y). */
+/**
+ * Colour palette (CR-003). One teal, one text colour, one page colour on every screen.
+ * State and category are never conveyed by colour alone: each also has an icon, a label, a
+ * dot or a weight (a11y). Text pairs are at least 4.5:1 (list in `DESIGN.md`).
+ */
 export const colors = {
-  /** App background (white; tiles lift off it with a shadow, CR-002). */
-  bg: '#FFFFFF',
-  /** Cards, inputs, stat rows. */
+  /** Page background. */
+  bg: '#F7F8F6',
+  /** Cards, inputs, stat rows, the sheet. */
   surface: '#FFFFFF',
-  /** Skeletons, chips at rest, secondary buttons, failed-image placeholder. */
-  surfaceMuted: '#F1ECE4',
-  /** Hairlines and dividers (inputs, banners, the sheet handle). */
-  border: '#E7DFD3',
-  /** Primary text (14:1 on bg). */
-  text: '#2B2622',
-  /** Secondary text, read titles, meta (5.6:1 on bg). */
-  muted: '#6B6258',
-  /** Deep river teal: actions, selected chip, unread dot. */
-  primary: '#1E6B66',
+  /** Skeletons, secondary buttons, chips' neutral fills, image placeholders. */
+  surfaceMuted: '#EDF0EC',
+  surfaceMutedPressed: '#E2E7E3',
+  /** Subtle border: general cards, dividers, inputs. */
+  border: '#E2E7E3',
+  /** Main text. */
+  text: '#202522',
+  /** Secondary text (5.2:1 on the page, at least 4.9:1 on every surface). */
+  muted: '#626A66',
+  /** Primary teal: selected chip, unread dot, actions. White on it is 5.1:1. */
+  primary: '#087C75',
+  /** Dark teal: pressed states and stronger accent text (7.2:1 on the page). */
+  primaryPressed: '#075E59',
   /** Foreground on top of `primary` / `danger` fills. */
   onPrimary: '#FFFFFF',
-  /** High priority (non-emergency). */
-  accent: '#9A4A07',
-  /** Emergency and errors. */
-  danger: '#B42318',
+  /** A light teal wash: pressed unselected chip, pressed ghost button. */
+  primarySoft: '#E3F1EF',
+  /** Emergency text and icon, errors, destructive actions (5.5:1 on the emergency tint). */
+  danger: '#A93E35',
+  dangerPressed: '#8A322A',
+  /** Very light red: error banners, the Log out button. Same value as the emergency tint. */
+  dangerSoft: '#FFF0EE',
+  dangerSoftPressed: '#F3C7C1',
+  /** Fill of the "High priority" badge and the Emergency category pill (`danger` on it 4.8:1). */
+  dangerBadge: '#FADCD8',
   /** Positive confirmation. */
   success: '#2F7D4F',
 
-  /** Tints — solid colours so contrast can be checked (accent/danger/primary over surface). */
-  /** 12% accent: High-priority tag background, stale banner. */
-  accentSoft: '#F3E9E1',
-  /** 8% accent: High-priority card background. */
-  accentWash: '#F7F1EB',
-  /** 12% danger: Emergency tag background, error banners. */
-  dangerSoft: '#F6E5E3',
-  /** 8% danger: Emergency card background. */
-  dangerWash: '#F9EDED',
-  /** 12% primary: quiet teal highlights. */
-  primarySoft: '#E4EDED',
-
   /**
-   * Notice tiles (CR-002, revised after review): a white page, and every tile is a tint plus a
-   * 1 px border that is a darker shade of its own fill and a soft shadow. Precedence: expired (grey, dark-grey
-   * border), high priority (red tint, slight-red border), unread (light teal tint and border,
-   * plus the teal dot), read (whiter tint, light-grey border).
+   * Notice cards are coloured by category (general is a plain white `surface` card with the
+   * `border`). Each card also shows the category icon and label. Expired wins over the tint.
    */
-  /** Unread tile: a very light teal tint. Unread is also the dot and a semibold title. */
-  unread: '#F1F7F1',
-  /** Light teal border: unread tiles and the Settings cards. */
-  unreadEdge: '#BDD9BD',
-  /** Read tile: a whiter tint, and its light-grey border. */
-  cardRead: '#FAFAFC',
-  readEdge: '#C9C9CB',
-  /** Expired tile: grey, with a dark-grey border. For every expired notice. */
-  expired: '#B3B3B3',
-  expiredEdge: '#8A8A8A',
-  /** High-priority tile (every high-priority notice): 10% `danger` over white, slight-red border. */
-  emergency: '#F8E9E8',
-  emergencyEdge: '#E5ADA9',
-  /** "High priority" tag fill: a shade darker than the red tile so it reads as a badge (`danger` on it is 4.7:1). */
-  tagDanger: '#F3D3CF',
-  /** Text on notice tiles: black, whatever the tile. */
-  black: '#000000',
-  /** Amber tag text: the detail screen's non-emergency priority tag. */
-  priorityText: '#8A4205',
-  /** Neutral and "Expired" tag fill (`text` on it is 10:1). */
-  tagMuted: '#DEDAD3',
-
-  /** Pressed tones (slightly deeper than the resting colour). */
-  primaryPressed: '#17534F',
-  dangerPressed: '#8E1C12',
-  surfaceMutedPressed: '#E6DFD3',
-  dangerSoftPressed: '#F0D5D2',
+  event: '#EFF8F2',
+  eventEdge: '#C8E5D0',
+  /** Category pill fill on an event card (`primaryPressed` text on it 6.4:1). */
+  eventPill: '#DDF0E3',
+  service: '#EDF6F5',
+  serviceEdge: '#D2E7E4',
+  servicePill: '#D9EDEA',
+  emergency: '#FFF0EE',
+  emergencyEdge: '#F3C7C1',
+  /** Expired notices: a muted surface, a compact label and readable text. No teal text on it. */
+  expired: '#F2F0EC',
+  expiredLabel: '#E5E0D8',
+  expiredText: '#625E57',
 } as const;
 
 /** Spacing (pt) on a 4-pt grid. Tailwind's default scale (1 = 4pt) covers the rest. */
@@ -126,22 +111,22 @@ export const radius = {
   md: 10,
   /** Inputs. */
   input: 12,
-  /** Cards, banners and the detail image (CR-002: tighter than CR-001's 16). */
-  card: 12,
+  /** Cards, banners and the detail image. */
+  card: 14,
   /** Top corners of the bottom sheet. */
   sheet: 24,
   /** Chips and tags. */
   full: 9999,
 } as const;
 
-/** The lift for tiles, cards, chips and buttons: clearly visible, but soft (no glow). */
+/** A very light lift for cards and buttons: barely there, never heavy or blurry. */
 export const shadows = {
   card: {
     shadowColor: colors.text,
-    shadowOpacity: 0.16,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 5,
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
   },
 } as const;
 

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ScrollView } from 'react-native';
 import Animated, {
   FadeIn,
@@ -8,7 +9,7 @@ import Animated, {
 
 import { CATEGORY_FILTER_ORDER, CATEGORY_LABELS } from '@/features/notices/model/categories';
 import type { CategoryFilter } from '@/features/notices/model/types';
-import { colors, motion, shadows } from '@/shared/theme/tokens';
+import { colors, motion } from '@/shared/theme/tokens';
 import { PressableScale } from '@/shared/ui/PressableScale';
 import { useEasedProgress } from '@/shared/ui/useEasedProgress';
 
@@ -33,6 +34,7 @@ interface ChipProps {
 /** One pill: the teal highlight fades in/out and the text colour eases with it (~180 ms). */
 function Chip({ label, badge, count, isSelected, onPress }: ChipProps) {
   const reduceMotion = useReducedMotion();
+  const [pressed, setPressed] = useState(false);
   const progress = useEasedProgress(isSelected, motion.chip);
   const highlightStyle = useAnimatedStyle(() => ({ opacity: progress.get() }));
   const labelStyle = useAnimatedStyle(() => ({
@@ -48,15 +50,16 @@ function Chip({ label, badge, count, isSelected, onPress }: ChipProps) {
       accessibilityLabel={badge ? `${label}, ${count} unread` : label}
       accessibilityState={{ selected: isSelected }}
       onPress={onPress}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
       // Visually compact (36 pt); `hitSlop` keeps the 44 pt touch target.
       hitSlop={CHIP_HIT_SLOP}
-      style={shadows.card}
-      className="min-h-9 flex-row items-center gap-1.5 rounded-full border border-primary bg-surface px-3.5 py-1 active:bg-primary-soft"
+      className="min-h-9 shrink-0 flex-row items-center gap-1.5 rounded-full border border-primary bg-surface px-3.5 py-1 active:bg-primary-soft"
     >
       <Animated.View
         pointerEvents="none"
         style={highlightStyle}
-        className="absolute inset-0 rounded-full bg-primary"
+        className={`absolute inset-0 rounded-full ${pressed ? 'bg-primary-pressed' : 'bg-primary'}`}
       />
       <Animated.Text style={labelStyle} className="text-meta font-semibold">
         {label}
@@ -78,8 +81,8 @@ function Chip({ label, badge, count, isSelected, onPress }: ChipProps) {
 }
 
 /**
- * Filter chips: white pills with a teal border and a slight shadow, the selected one filled teal. The unread count is
- * a quiet number inside the chip (hidden at 0, capped at "99+"); there is no red badge.
+ * Filter chips: white pills with a teal border, the selected one filled teal (dark teal while
+ * pressed). They scroll horizontally with end padding and never truncate. The unread count is a quiet number inside the chip (hidden at 0, capped at "99+"); there is no red badge.
  */
 export function CategoryChips({ selected, counts, onSelect }: CategoryChipsProps) {
   return (
@@ -87,7 +90,6 @@ export function CategoryChips({ selected, counts, onSelect }: CategoryChipsProps
       horizontal
       className="grow-0"
       showsHorizontalScrollIndicator={false}
-      // Vertical padding leaves room for the chips' shadow (a ScrollView clips its content).
       contentContainerClassName="gap-2 px-gutter py-2"
       accessibilityRole="tablist"
     >

@@ -25,7 +25,7 @@ const VARIANT_COLOR: Record<Variant, string> = {
 // (it follows stylesheet order, not class order), so defaults are only added when absent.
 const HAS_WEIGHT = /\bfont-(regular|normal|medium|semibold|bold)\b/;
 const HAS_COLOR =
-  /\btext-(text|muted|primary|on-primary|accent|danger|success|bg|surface|priority-text|black)\b/;
+  /\btext-(text|muted|primary|on-primary|accent|danger|success|bg|surface|expired-text|primary-pressed)\b/;
 
 export interface AppTextProps extends TextProps {
   variant?: Variant;

@@ -73,7 +73,7 @@ export function StatsScreen() {
         <View className="gap-3">
           <View
             style={shadows.card}
-            className="rounded-card border border-unread-edge bg-surface px-card-pad"
+            className="rounded-card border border-border bg-surface px-card-pad"
           >
             <Metric label="Requests" value={String(requestCount)} />
             <Divider />
@@ -107,7 +107,7 @@ export function StatsScreen() {
             accessibilityState={{ checked: failuresEnabled }}
             onPress={() => useDevSettingsStore.getState().setFailuresEnabled(!failuresEnabled)}
             style={shadows.card}
-            className="min-h-touch flex-row items-center justify-between gap-4 rounded-card border border-unread-edge bg-surface p-card-pad"
+            className="min-h-touch flex-row items-center justify-between gap-4 rounded-card border border-border bg-surface p-card-pad"
           >
             <View className="flex-1">
               <AppText variant="body" className="font-semibold">
@@ -138,7 +138,7 @@ export function StatsScreen() {
             onLongPress={() => setThrowTestError(true)}
             accessibilityLabel={`App version ${APP_VERSION}`}
             style={shadows.card}
-            className="min-h-touch justify-center gap-1 rounded-card border border-unread-edge bg-surface p-card-pad"
+            className="min-h-touch justify-center gap-1 rounded-card border border-border bg-surface p-card-pad"
           >
             <AppText variant="body" className="font-semibold">
               Version {APP_VERSION}

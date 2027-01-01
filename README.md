@@ -65,7 +65,7 @@ SDK 59 is expected in early January 2027; the store Expo Go will then reject thi
 
 - **Failure injection is on by default.** About 1 in 5 `listNotices` / `getNotice` requests fail so you can see the error, retry and offline states (`listNoticeRefs`, which feeds unread counts and mark-all, never fails). Toggle it in **Settings → Developer → Simulate failures**, or set the start-up default with `EXPO_PUBLIC_MOCK_FAILURES_ENABLED=true|false` (see `.env.example`).
 - **Running several Expo projects?** Give each its own Metro port: `npx expo start --port <n>`, then `adb reverse tcp:<n> tcp:<n>` on Android.
-- **`npm run check`** = typecheck + lint + tests (28 suites, 189 tests). Git hooks run lint, Prettier and related tests on commit, and the full check on push.
+- **`npm run check`** = typecheck + lint + tests (28 suites, 192 tests). Git hooks run lint, Prettier and related tests on commit, and the full check on push.
 
 ## 2. Main design decisions and trade-offs
 
@@ -115,7 +115,7 @@ The dataset contains awkward records on purpose. How the app handles each one (a
 
 ## 3. What to add before shipping to real users
 
-**Testing: what exists.** 189 Jest + React Native Testing Library tests in 28 suites: the mock API (paging, ordering, filtering, cursor, failure injection, the future/expired rules), read-state storage and per-user isolation, the stale-banner rule, unread counts and mark-all/Undo, login and phone handling, the metrics store, the date helpers, and component tests for the main list, detail and sheet states.
+**Testing: what exists.** 192 Jest + React Native Testing Library tests in 28 suites: the mock API (paging, ordering, filtering, cursor, failure injection, the future/expired rules), read-state storage and per-user isolation, the stale-banner rule, unread counts and mark-all/Undo, login and phone handling, the metrics store, the date helpers, and component tests for the main list, detail and sheet states.
 
 **Testing: missing or limited today.**
 

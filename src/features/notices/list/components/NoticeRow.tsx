@@ -39,25 +39,26 @@ export function noticeRowLabel(notice: Notice, isRead: boolean): string {
 }
 
 /**
- * Tile fill for a row (CR-002). Precedence: expired wins (grey), then high priority (red,
- * emergency or not), then unread (a very slight warm-green tint) and read (white, a shade
- * darker). Unread is also the dot and the semibold title, so nothing relies on colour alone.
+ * Tile tint and border for a row (CR-002). Precedence: expired wins (grey, dark-grey border),
+ * then high priority (red tint, slight-red border), then unread (light teal) and read
+ * (whiter, light-grey border). Unread is also the dot and the semibold title, so nothing
+ * relies on colour alone.
  */
 export function cardStateClass(state: {
   isExpired: boolean;
   isHigh: boolean;
   isUnread: boolean;
 }): string {
-  if (state.isExpired) return 'bg-expired';
-  if (state.isHigh) return 'bg-emergency';
-  return state.isUnread ? 'bg-unread' : 'bg-card-read';
+  if (state.isExpired) return 'bg-expired border-expired-edge';
+  if (state.isHigh) return 'bg-emergency border-emergency-edge';
+  return state.isUnread ? 'bg-unread border-unread-edge' : 'bg-card-read border-read-edge';
 }
 
 /**
  * One list row (CR §5.1). Subscribes to its own read flag, so marking one notice re-renders
  * one row. Every high-priority notice is a red tile with a red "High priority" tag and icon
  * (expired ones go grey but keep the tag); unread is a semibold title plus a teal dot on a
- * lightly tinted tile. Nothing relies on colour alone.
+ * light-teal tile. Nothing relies on colour alone.
  */
 export const NoticeRow = memo(function NoticeRow({
   notice,
@@ -112,7 +113,7 @@ export const NoticeRow = memo(function NoticeRow({
         accessibilityLabel={noticeRowLabel(notice, isRead)}
         onPress={() => onPress(notice.id)}
         style={shadows.card}
-        className={`mx-gutter mb-card-gap min-h-touch gap-1 rounded-card p-card-pad ${cardClass}`}
+        className={`mx-gutter mb-card-gap min-h-touch gap-1 rounded-card border p-card-pad ${cardClass}`}
       >
         <View className="flex-row items-center justify-between gap-2">
           <AppText variant="caption">{categoryLabel(notice.category)}</AppText>

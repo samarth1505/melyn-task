@@ -11,10 +11,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CATEGORY_LABELS } from '@/features/notices/model/categories';
 import type { CategoryFilter } from '@/features/notices/model/types';
-import { colors } from '@/shared/theme/tokens';
+import { colors, radius } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/AppText';
-import { Icon } from '@/shared/ui/Icon';
-import { PressableScale } from '@/shared/ui/PressableScale';
+import { Button } from '@/shared/ui/Button';
 
 export interface MoreActionsSheetHandle {
   present: () => void;
@@ -32,7 +31,12 @@ export interface MoreActionsSheetProps {
   onDismiss: () => void;
 }
 
-const SHEET_BACKGROUND = { backgroundColor: colors.sheet } as const;
+/** White, with rounded top-left and top-right corners. */
+const SHEET_BACKGROUND = {
+  backgroundColor: colors.surface,
+  borderTopLeftRadius: radius.sheet,
+  borderTopRightRadius: radius.sheet,
+} as const;
 const HANDLE_INDICATOR = { backgroundColor: colors.border, width: 36 } as const;
 const INSTANT = { duration: 0 } as const;
 
@@ -117,7 +121,7 @@ export function MoreActionsSheet({
       }}
     >
       <BottomSheetView accessibilityViewIsModal style={{ paddingBottom: insets.bottom + 8 }}>
-        {/* System-style sheet: a centred title, a hairline, then plain full-width rows. */}
+        {/* System-style sheet: a centred title, a hairline, what the action does, then the button. */}
         <AppText
           variant="body"
           accessibilityRole="header"
@@ -126,24 +130,17 @@ export function MoreActionsSheet({
           More actions
         </AppText>
         <View className="h-px bg-border" />
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityLabel="Mark all as read"
-          accessibilityHint={description}
-          accessibilityState={{ disabled: !enabled }}
-          disabled={!enabled}
-          onPress={onMarkAllRead}
-          className="min-h-touch flex-row items-center gap-4 px-gutter py-3 active:bg-surface-muted"
-        >
-          <Icon name="checkmark-done-outline" size={24} color={enabled ? 'primary' : 'muted'} />
-          <View className="flex-1">
-            {/* Disabled: the title goes muted but the explanation stays fully readable (4.5:1). */}
-            <AppText className={`font-medium ${enabled ? 'text-text' : 'text-muted'}`}>
-              Mark all as read
-            </AppText>
-            <AppText variant="meta">{description}</AppText>
-          </View>
-        </PressableScale>
+        <View className="gap-3 px-gutter pt-4">
+          <AppText variant="meta" className="text-center">
+            {description}
+          </AppText>
+          <Button
+            title="Mark all as read"
+            accessibilityHint={description}
+            disabled={!enabled}
+            onPress={onMarkAllRead}
+          />
+        </View>
       </BottomSheetView>
     </BottomSheetModal>
   );

@@ -13,7 +13,7 @@ export function ListSkeleton() {
         <View
           key={i}
           style={shadows.card}
-          className="mx-gutter mb-card-gap gap-2 rounded-card bg-surface p-card-pad"
+          className="mx-gutter mb-card-gap gap-2 rounded-card border border-read-edge bg-surface p-card-pad"
         >
           <Skeleton className="h-3 w-1/4" />
           <Skeleton className="h-5 w-3/4" />

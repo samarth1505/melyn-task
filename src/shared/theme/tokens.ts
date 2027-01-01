@@ -51,24 +51,28 @@ export const colors = {
   primarySoft: '#E4EDED',
 
   /**
-   * Notice tiles (CR-002, revised after review): the page is white and every tile lifts off
-   * it with a soft shadow, no border. Precedence: expired (grey), high priority (red),
-   * unread (a very slight warm green tint plus the teal dot), read (white, a shade darker).
+   * Notice tiles (CR-002, revised after review): a white page, and every tile is a tint plus a
+   * 1 px border of its own family and a soft shadow. Precedence: expired (grey, dark-grey
+   * border), high priority (red tint, slight-red border), unread (light teal tint and border,
+   * plus the teal dot), read (whiter tint, light-grey border).
    */
-  /** Unread tile: a slightly warm white, just off the page white, with the shadow. Also the dot and a semibold title. */
-  unread: '#FCFAF6',
-  /** Read tile: light grey, so read notices are visibly greyed out. */
-  cardRead: '#F2F0EC',
-  /** Expired tile: grey, for every expired notice (whatever its priority). */
+  /** Unread tile: a very light teal tint. Unread is also the dot and a semibold title. */
+  unread: '#F1F7F1',
+  /** Light teal border: unread tiles and the Settings cards. */
+  unreadEdge: '#B9D6D2',
+  /** Read tile: a whiter tint, and its light-grey border. */
+  cardRead: '#F8F6F2',
+  readEdge: '#E3DFD8',
+  /** Expired tile: grey, with a dark-grey border. For every expired notice. */
   expired: '#E9E8E5',
-  /** High-priority tile (every high-priority notice): 10% `danger` over white. */
+  expiredEdge: '#A8A5A0',
+  /** High-priority tile (every high-priority notice): 10% `danger` over white, slight-red border. */
   emergency: '#F8E9E8',
+  emergencyEdge: '#E6B3AD',
   /** Amber tag text: the detail screen's non-emergency priority tag. */
   priorityText: '#8A4205',
   /** Neutral and "Expired" tag fill (`text` on it is 10:1). */
   tagMuted: '#DEDAD3',
-  /** Bottom sheet surface: a slightly warm white. */
-  sheet: '#FAF7F2',
 
   /** Pressed tones (slightly deeper than the resting colour). */
   primaryPressed: '#17534F',
@@ -120,6 +124,8 @@ export const radius = {
   input: 12,
   /** Cards, banners and the detail image (CR-002: tighter than CR-001's 16). */
   card: 12,
+  /** Top corners of the bottom sheet. */
+  sheet: 24,
   /** Chips and tags. */
   full: 9999,
 } as const;
